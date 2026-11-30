@@ -19,19 +19,19 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
 const { title, description, pubDate, updatedDate, heroImage, tags, repo, paper } = post.data;
 ---
 
 <BaseLayout title={`${title} - ${siteConfig.title}`} description={description} image={heroImage} pageType="article" class="narrow">
-  <article>
-    <a class="button" href="/blog">Back to Blog</a>
+  <article class="blog-article">
+    <a class="blog-back" href="/blog"><span aria-hidden="true">←</span> 博客列表</a>
 
     <header class="article-header">
       <div class="article-meta">
-        <span>Article</span>
         <FormattedDate date={pubDate} />
-        {updatedDate && <span>Updated <FormattedDate date={updatedDate} /></span>}
+        {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
       </div>
       <h1 class="article-title">{title}</h1>
       <p class="article-description">{description}</p>
@@ -70,8 +70,103 @@ const { title, description, pubDate, updatedDate, heroImage, tags, repo, paper }
       )
     }
 
+    {sections.length > 1 && (
+      <details class="article-contents">
+        <summary>文章目录</summary>
+        <nav aria-label="文章目录">
+          <ul>
+            {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    )}
     <div class="prose-content">
       <Content />
     </div>
   </article>
 </BaseLayout>
+
+<style>
+  .blog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .blog-back:hover { color: var(--accent-strong); }
+
+  .blog-article {
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-article .article-header {
+    gap: 0.8rem;
+    margin: 0.65rem 0 1.4rem;
+  }
+
+  .blog-article .article-title {
+    font-family: inherit;
+    font-size: clamp(1.85rem, 4.1vw, 3rem);
+    font-weight: 720;
+    line-height: 1.24;
+    letter-spacing: -0.027em;
+    text-wrap: balance;
+  }
+
+  .blog-article .article-description {
+    font-size: clamp(1rem, 2.3vw, 1.1rem);
+    line-height: 1.65;
+  }
+
+  .blog-article .tag-list { margin-top: 0.1rem; }
+
+  .article-contents {
+    margin: 0 0 1.6rem;
+    padding: 0 0.75rem;
+    border-block: 1px solid var(--border);
+    font-size: 0.93rem;
+  }
+
+  .article-contents summary {
+    padding: 0.55rem 0;
+    cursor: pointer;
+  }
+
+  .article-contents ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1.3rem;
+    margin: 0 0 0.7rem;
+    padding-inline-start: 1rem;
+  }
+
+  .blog-article .prose-content { line-height: 1.86; }
+
+  .blog-article .prose-content :global(h2) {
+    margin: 1.9em 0 0.65em;
+    font-family: inherit;
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 680;
+    line-height: 1.35;
+    scroll-margin-top: 1.25rem;
+    text-wrap: balance;
+  }
+
+  .blog-article .prose-content :global(table) {
+    max-width: 100%;
+    overflow-x: auto;
+    text-align: start;
+  }
+
+  .blog-article .prose-content :global(pre) { max-width: 100%; }
+
+  @media (max-width: 520px) {
+    .article-contents ul { grid-template-columns: 1fr; }
+    .blog-article .article-header { gap: 0.65rem; }
+  }
+</style>

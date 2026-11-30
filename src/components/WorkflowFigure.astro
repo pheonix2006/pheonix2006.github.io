@@ -1,0 +1,150 @@
+---
+interface Stage {
+  label: string;
+  nodes: { title: string; detail: string }[];
+  handoff?: string;
+}
+
+interface Props {
+  title: string;
+  stages: Stage[];
+}
+
+const { title, stages } = Astro.props;
+---
+
+<figure class="workflow-figure" aria-label={title}>
+  <figcaption>{title}</figcaption>
+  <ol class="workflow-stages">
+    {stages.map(({ label, nodes, handoff }) => (
+      <li>
+        <section class="workflow-stage">
+          <h3>{label}</h3>
+          <ul class="workflow-nodes" style={`--node-columns:${nodes.length}`}>
+            {nodes.map(({ title: nodeTitle, detail }) => (
+              <li class="workflow-node">
+                <strong>{nodeTitle}</strong>
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {handoff && (
+          <div class="workflow-handoff">
+            <span class="workflow-arrow" aria-hidden="true"></span>
+            <span>{handoff}</span>
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .workflow-figure {
+    margin: 1.5rem 0 2rem;
+    padding: clamp(0.9rem, 3.4vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--surface);
+  }
+
+  .workflow-figure figcaption {
+    margin: 0 0 1.05rem;
+    color: var(--text);
+    font-weight: 720;
+    line-height: 1.4;
+  }
+
+  .workflow-figure .workflow-stages,
+  .workflow-figure .workflow-nodes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .workflow-figure li { margin: 0; }
+
+  .workflow-stage {
+    display: grid;
+    grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.65rem;
+  }
+
+  .workflow-figure .workflow-stage h3 {
+    margin: 0;
+    padding: 0.6rem 0;
+    color: var(--accent-strong);
+    font-family: inherit;
+    font-size: 0.91rem;
+    line-height: 1.35;
+  }
+
+  .workflow-nodes {
+    display: grid;
+    grid-template-columns: repeat(var(--node-columns), minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .workflow-node {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.32rem;
+    background: var(--surface-muted);
+    font-size: 0.94rem;
+    line-height: 1.42;
+  }
+
+  .workflow-node span {
+    color: var(--text);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .workflow-handoff {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-inline-start: calc(7rem + 0.65rem);
+    padding: 0.35rem 0 0.35rem 0.65rem;
+    color: var(--muted);
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+
+  .workflow-arrow {
+    position: relative;
+    width: 0.6rem;
+    min-width: 0.6rem;
+    height: 1rem;
+  }
+
+  .workflow-arrow::before {
+    position: absolute;
+    inset: 0.08rem auto 0.15rem 0.27rem;
+    border-left: 1px solid var(--accent);
+    content: '';
+  }
+
+  .workflow-arrow::after {
+    position: absolute;
+    right: 0.1rem;
+    bottom: 0.13rem;
+    width: 0.38rem;
+    height: 0.38rem;
+    transform: rotate(45deg);
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    content: '';
+  }
+
+  @media (max-width: 570px) {
+    .workflow-stage { grid-template-columns: 1fr; gap: 0.28rem; }
+    .workflow-figure .workflow-stage h3 { padding: 0; }
+    .workflow-nodes { grid-template-columns: 1fr; }
+    .workflow-handoff { margin-inline-start: 0; padding-inline-start: 0.35rem; }
+  }
+</style>

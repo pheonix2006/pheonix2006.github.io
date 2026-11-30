@@ -24,8 +24,11 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByRole('heading', { name: '实习经历' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '项目经历' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '技术方向' })).toBeVisible();
-    await expect(page.getByText(/Cummins China AI 实习生/)).toBeVisible();
-    await expect(page.getByText(/DeepWisdom \/ Atoms 算法研究院实习生/).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'MindForge' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '深度赋智（DeepWisdom / Atoms）' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cummins China' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AEvo 研究与 Pi-AEvo 课程项目' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'IoV 智能数据分析引擎' })).toBeVisible();
     await expect(page.getByText(/LangGraph/).first()).toBeVisible();
     await expect(page.getByText(/Text2SQL/).first()).toBeVisible();
   });
@@ -55,7 +58,8 @@ test.describe('Dante shell migration', () => {
     await page.goto('/about');
 
     await expect(page.getByText(/中国人民大学附属中学/)).toBeVisible();
-    await expect(page.getByText(/总 GPA：3\.5\/4\.3/)).toBeVisible();
+    await expect(page.getByText('累计绩点 3.442/4.3')).toBeVisible();
+    await expect(page.getByText('专业绩点 3.64/4.3（前 20%）', { exact: true })).toBeVisible();
     await expect(page.getByText(/英语：流利/)).toBeVisible();
 
     await page.goto('/contact');
@@ -72,10 +76,28 @@ test.describe('Dante shell migration', () => {
   test('projects listing shows real long-form project entries', async ({ page }) => {
     await page.goto('/projects');
 
-    await expect(page.getByRole('heading', { name: /projects|项目/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^(Projects|项目)$/i, level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'RAG 检索增强系统与评测框架' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'AI Agent 服务框架' }).first()).toBeVisible();
     await expect(page.getByText('Example Project')).toHaveCount(0);
+  });
+
+  test('every homepage project card opens a project article', async ({ page, request }) => {
+    await page.goto('/');
+    const cards = page.locator('section[aria-labelledby="selected-projects"] article h3');
+    const titles = await cards.count();
+    const links = cards.getByRole('link');
+    await expect(links).toHaveCount(titles);
+
+    const entries = await links.evaluateAll((items) =>
+      items.map((item) => item.getAttribute('href') ?? '')
+    );
+    for (const href of entries) {
+      expect(href).toMatch(/^\/projects\/[^/]+$/);
+      const response = await request.get(href);
+      expect(response.ok(), href).toBe(true);
+      expect(await response.text()).toContain('class="prose-content"');
+    }
   });
 
   test('project detail preserves existing long-form content and repo link', async ({ page }) => {
@@ -101,7 +123,7 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByText(/UCUG1505 Art final project/).first()).toBeVisible();
     await expect(page.getByText(/LangGraph/).first()).toBeVisible();
     await expect(page.getByText(/SSE/).first()).toBeVisible();
-    await expect(page.getByText(/节点级输入输出|trace|可观测/).first()).toBeVisible();
+    await expect(page.locator('.prose-content').getByText(/节点级输入输出|trace|可观测/).first()).toBeVisible();
     await expect(page.getByText(/形成一个可以站在装置前直接参与的闭环/)).toHaveCount(0);
     await expect(page.getByText(/课程要求里还有一个很重要的限制/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'GitHub 仓库' })).toHaveAttribute('href', /github\.com\/pheonix2006\/You-in-parallel-universes/);

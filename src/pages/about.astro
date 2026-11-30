@@ -12,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <h1 class="page-title">{siteConfig.profile.name} / {siteConfig.profile.englishName}</h1>
       <p class="page-description">
-        香港科技大学（广州）人工智能本科，主要关注 AI Agent、多智能体系统、RAG、低代码生成平台与工程自动化。
+        {siteConfig.hero.text}
       </p>
     </header>
 
@@ -22,7 +22,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <section>
           <h3>{item.school}</h3>
           <p>
-            {item.degree}, {item.period}, {item.location}.
+            {[item.degree, item.period, item.location].filter(Boolean).join(' · ')}
           </p>
           <ul>
             {item.details.map((detail) => (
@@ -66,7 +66,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             {item.company} - {item.role}
           </h3>
           <p>
-            {item.period}, {item.location}.
+            {[item.period, item.location].filter(Boolean).join(' · ')}
           </p>
           <ul>
             {item.bullets.map((bullet) => (

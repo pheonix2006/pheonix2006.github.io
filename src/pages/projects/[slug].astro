@@ -19,19 +19,19 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const sections = headings.filter(({ depth }) => depth === 2);
 const { title, description, pubDate, updatedDate, heroImage, tags, repo, url, urlLabel } = project.data;
 ---
 
 <BaseLayout title={`${title} - ${siteConfig.title}`} description={description} image={heroImage} pageType="article" class="narrow">
-  <article>
-    <a class="button" href="/projects">Back to Projects</a>
+  <article class="project-article">
+    <a class="project-back" href="/projects"><span aria-hidden="true">←</span> 项目列表</a>
 
     <header class="article-header">
       <div class="article-meta">
-        <span>Project</span>
         <FormattedDate date={pubDate} />
-        {updatedDate && <span>Updated <FormattedDate date={updatedDate} /></span>}
+        {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
       </div>
       <h1 class="article-title">{title}</h1>
       <p class="article-description">{description}</p>
@@ -70,6 +70,16 @@ const { title, description, pubDate, updatedDate, heroImage, tags, repo, url, ur
       )
     }
 
+    {sections.length > 1 && (
+      <details class="project-contents">
+        <summary>项目目录</summary>
+        <nav aria-label="项目目录">
+          <ul>
+            {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    )}
     <div class="prose-content">
       <Content />
     </div>
@@ -120,3 +130,56 @@ const { title, description, pubDate, updatedDate, heroImage, tags, repo, url, ur
     document.addEventListener('astro:page-load', initMermaid);
   </script>
 </BaseLayout>
+
+<style>
+  .project-article {
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+
+  .project-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .project-article .article-header {
+    gap: 0.8rem;
+    margin: 0.65rem 0 1.4rem;
+  }
+
+  .project-article .article-title {
+    font-family: inherit;
+    font-size: clamp(1.85rem, 4.1vw, 3rem);
+    font-weight: 720;
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+
+  .project-article .tag-list { margin-top: 0.1rem; }
+
+  .project-contents {
+    margin: 0 0 1.6rem;
+    padding: 0 0.75rem;
+    border-block: 1px solid var(--border);
+    font-size: 0.93rem;
+  }
+
+  .project-contents summary { padding: 0.55rem 0; cursor: pointer; }
+
+  .project-contents ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1.3rem;
+    margin: 0 0 0.7rem;
+    padding-inline-start: 1rem;
+  }
+
+  @media (max-width: 520px) {
+    .project-contents ul { grid-template-columns: 1fr; }
+  }
+</style>

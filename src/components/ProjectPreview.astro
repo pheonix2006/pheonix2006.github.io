@@ -14,15 +14,11 @@ const Heading = headingLevel;
 ---
 
 <article class="content-preview">
-  <a class="preview-media" href={`/projects/${project.id}`}>
-    {
-      heroImage && typeof heroImage === 'object' && 'src' in heroImage ? (
-        <Image src={heroImage} alt={title} width={720} height={405} loading="lazy" />
-      ) : (
-        <span>{title}</span>
-      )
-    }
-  </a>
+  {heroImage && typeof heroImage === 'object' && 'src' in heroImage && (
+    <a class="preview-media" href={`/projects/${project.id}`}>
+      <Image src={heroImage} alt={title} width={720} height={405} loading="lazy" />
+    </a>
+  )}
   <div class="preview-body">
     <div class="preview-meta">
       <FormattedDate date={pubDate} />
@@ -34,3 +30,9 @@ const Heading = headingLevel;
     <p>{description}</p>
   </div>
 </article>
+
+<style>
+  .preview-body:only-child {
+    grid-column: 1 / -1;
+  }
+</style>

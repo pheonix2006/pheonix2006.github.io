@@ -16,7 +16,7 @@ import siteConfig from '../data/site-config';
       </div>
 
       <p class="resume-summary">
-        {siteConfig.profile.education}。主要做 AI Agent、多智能体编排、RAG、Text2SQL、低代码生成平台和 AI 原生工程流程。
+        {siteConfig.hero.text}
       </p>
 
       <ul class="resume-contact-line" aria-label="联系方式">
@@ -58,7 +58,7 @@ import siteConfig from '../data/site-config';
                   </div>
                   <div class="resume-item-meta">
                     <span>{item.period}</span>
-                    <span>{item.location}</span>
+                    {item.location && <span>{item.location}</span>}
                   </div>
                 </article>
               ))
@@ -95,7 +95,7 @@ import siteConfig from '../data/site-config';
                   </div>
                   <div class="resume-item-meta">
                     <span>{item.period}</span>
-                    <span>{item.location}</span>
+                    {item.location && <span>{item.location}</span>}
                   </div>
                 </article>
               ))
@@ -118,6 +118,13 @@ import siteConfig from '../data/site-config';
                     </h3>
                     <p class="resume-subtitle">{project.subtitle}</p>
                     <p>{project.summary}</p>
+                    {project.related && (
+                      <p class="resume-proof-links">
+                        <a href={project.related.href} target="_blank" rel="noopener noreferrer">
+                          {project.related.label}
+                        </a>
+                      </p>
+                    )}
                     <ul class="inline-list compact">
                       {project.stack.map((tech) => (
                         <li>{tech}</li>

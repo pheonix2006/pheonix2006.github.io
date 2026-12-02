@@ -12,7 +12,15 @@ export type ProofLink = {
   href: string;
 };
 
+export const projectCategoryLabels = {
+  internship: '实习项目',
+  school: '课内项目',
+  personal: '个人与开源项目',
+  other: '其他项目',
+} as const;
+
 type ResumeProject = {
+  category: keyof typeof projectCategoryLabels;
   title: string;
   subtitle: string;
   stack: string[];
@@ -111,7 +119,32 @@ export const siteConfig = {
   ],
   resumeProjects: [
     {
+      title: 'Project Collaboration Kit',
+      category: 'personal',
+      href: '/projects/project-collaboration-kit',
+      subtitle: '让人和 AI 接续工作的开源模板',
+      stack: ['Git', 'Markdown', '项目协作'],
+      summary: '整理跨会话项目的交接结构，从当前状态定位进行中的计划、已完成的改动和验证依据。',
+    },
+    {
+      title: '数字电路任务复核',
+      category: 'internship',
+      href: '/projects/eda-task-review',
+      subtitle: '电路规格、仿真与综合评分',
+      stack: ['RTL', 'Yosys', '任务评测'],
+      summary: '参与电路任务的试跑与题面复核，对照接口、时序和实际验收，梳理功能正确性与综合计数的评分范围。',
+    },
+    {
+      title: 'MindForge 研究团队网站',
+      category: 'internship',
+      href: '/projects/mindforge-research-site',
+      subtitle: '研究团队网站和 Markdown 发稿',
+      stack: ['React', 'FastAPI', '内容发布'],
+      summary: '参与团队网站上线，完善移动导航和文章直达，实现在同一份稿件中维护正文、摘要和实验图表。',
+    },
+    {
       title: 'Pi-AEvo 分类研究智能体',
+      category: 'school',
       href: '/projects/pi-aevo',
       subtitle: '从分类实验到可独立运行的模型',
       stack: ['Pi Agent Core', '双层研究流程', '分类实验'],
@@ -120,6 +153,7 @@ export const siteConfig = {
     },
     {
       title: 'Terminal_World',
+      category: 'internship',
       subtitle: 'Agent 训练任务合成与交付',
       stack: ['GitHub PR', 'Harbor', '任务合成'],
       href: '/projects/terminal-world',
@@ -127,6 +161,7 @@ export const siteConfig = {
     },
     {
       title: 'Harbor 与 Bohrium 评测工程',
+      category: 'internship',
       subtitle: '从题包到远程跑测与评分',
       stack: ['Harbor', 'Bohrium', 'Agent 评测'],
       href: '/projects/harbor-bohrium-evaluation',
@@ -134,6 +169,7 @@ export const siteConfig = {
     },
     {
       title: 'AutoWork',
+      category: 'internship',
       href: '/projects/autowork',
       subtitle: '处理文件和多步任务的 AI 工作台',
       stack: ['AI 工作台', '项目协作', '任务执行'],
@@ -141,6 +177,7 @@ export const siteConfig = {
     },
     {
       title: 'AutoStudy / CanvasCLI',
+      category: 'personal',
       subtitle: '本地课程资料与学习工作流',
       stack: ['Canvas LMS', 'Python CLI', 'Agent Skills'],
       href: '/projects/auto-study-canvas-skills',
@@ -148,6 +185,7 @@ export const siteConfig = {
     },
     {
       title: '稀疏视角三维重建',
+      category: 'school',
       href: '/projects/sparse-view-reconstruction',
       subtitle: '计算机视觉课程项目',
       stack: ['3D Gaussian Splatting', '视角合成', '受控实验'],
@@ -155,6 +193,7 @@ export const siteConfig = {
     },
     {
       title: 'GeoLife 出行方式识别',
+      category: 'school',
       href: '/projects/geolife-robustness',
       subtitle: '轨迹退化下的模型鲁棒性',
       stack: ['轨迹分析', '机器学习', '鲁棒性评估'],
@@ -162,6 +201,7 @@ export const siteConfig = {
     },
     {
       title: 'ClawEval 与 OpenClaw',
+      category: 'internship',
       href: '/projects/claweval-openclaw',
       subtitle: '模拟工作环境中的智能体评测',
       stack: ['任务环境', '模拟服务', '行为与结果评分'],
@@ -169,6 +209,7 @@ export const siteConfig = {
     },
     {
       title: 'Cowork Harbor Eval',
+      category: 'internship',
       href: '/projects/cowork-harbor-eval',
       subtitle: '办公任务的多基准评测',
       stack: ['Harbor', '办公任务', '原生评分'],

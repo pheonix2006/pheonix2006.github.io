@@ -441,7 +441,7 @@ img {
   gap: 8px;
 }
 
-.resume-item-main h3,
+.resume-item-main :is(h3, h4),
 .skill-group h3 {
   margin: 0;
   font-family: NewsreaderVariable, Georgia, "Noto Serif SC", serif;
@@ -449,7 +449,7 @@ img {
   line-height: 1.18;
 }
 
-.resume-item-main h3 a {
+.resume-item-main :is(h3, h4) a {
   text-decoration: none;
 }
 
@@ -638,6 +638,60 @@ img {
 .preview-list {
   display: grid;
   gap: 28px;
+}
+
+.project-group-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.project-group-links a {
+  padding-block: 0.45rem;
+  text-underline-offset: 0.22em;
+}
+
+.project-group + .project-group {
+  margin-block-start: clamp(2rem, 5vw, 3.5rem);
+}
+
+.project-group-title {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  line-height: 1.3;
+  scroll-margin-top: 1rem;
+}
+
+.project-category-label {
+  align-self: center;
+  width: fit-content;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1em 0.5em;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.resume-project-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+
+.resume-home .project-group + .project-group {
+  margin-block-start: 0.8rem;
+}
+
+.resume-home .project-group-title {
+  margin-bottom: 0.45rem;
+  font-size: 1.06rem;
+  font-weight: 750;
 }
 
 .content-preview {
@@ -1077,7 +1131,7 @@ img {
 
 .article-explainer .explainer-bar {
   display: grid;
-  grid-template-columns: minmax(5.2rem, 7.5rem) minmax(0, 1fr) 2.85rem;
+  grid-template-columns: minmax(5.2rem, 7.5rem) minmax(0, 1fr) minmax(2.85rem, max-content);
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.3rem;
@@ -1087,6 +1141,7 @@ img {
 
 .article-explainer .explainer-bar strong {
   text-align: end;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1158,7 +1213,7 @@ img {
   }
 
   .article-explainer .explainer-bar {
-    grid-template-columns: minmax(4.8rem, 5.6rem) minmax(0, 1fr) 2.3rem;
+    grid-template-columns: minmax(4.8rem, 5.6rem) minmax(0, 1fr) minmax(2.3rem, max-content);
     gap: 0.4rem;
   }
 }

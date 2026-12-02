@@ -3,24 +3,32 @@ import { getCollection } from 'astro:content';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import siteConfig from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { isVisibleProject, sortByParticipationDesc } from '../../lib/content';
+import { groupVisibleProjects } from '../../lib/content';
 
-const projects = (await getCollection('projects')).filter(isVisibleProject).sort((a, b) =>
-  sortByParticipationDesc(a.data.lastParticipated, b.data.lastParticipated) || a.id.localeCompare(b.id)
-);
+const groups = groupVisibleProjects(await getCollection('projects'));
+const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
 ---
 
 <BaseLayout title={`Projects - ${siteConfig.title}`} description="完整项目长文、源码链接与技术实践记录。">
   <header class="article-header">
     <div class="eyebrow">
       <span>Portfolio</span>
-      <span>{projects.length} projects</span>
+      <span>{total} projects</span>
     </div>
     <h1 class="page-title">Projects</h1>
-    <p class="page-description">收录我在 2026 年 6 月 17 日之后参与的项目，按最近参与时间排列。</p>
+    <p class="page-description">收录我在 2026 年 6 月 17 日之后参与的项目，各组按最近参与时间排列。</p>
   </header>
 
-  <div class="preview-list">
-    {projects.map((project) => <ProjectPreview project={project} />)}
-  </div>
+  <nav class="project-group-links" aria-label="项目分类">
+    {groups.map((group) => <a href={`#${group.id}`}>{group.title}</a>)}
+  </nav>
+
+  {groups.map((group) => (
+    <section class="project-group" aria-labelledby={group.id}>
+      <h2 class="project-group-title" id={group.id} tabindex="-1">{group.title}</h2>
+      <div class="preview-list">
+        {group.projects.map((project) => <ProjectPreview project={project} headingLevel="h3" />)}
+      </div>
+    </section>
+  ))}
 </BaseLayout>

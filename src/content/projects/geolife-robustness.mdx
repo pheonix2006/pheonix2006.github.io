@@ -9,13 +9,13 @@ tags: ['GPS 轨迹', '机器学习', '鲁棒性']
 
 import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
-GeoLife 的原始资料里，一份文件记录人在什么时间、什么位置，另一份文件记下部分参与者在什么时段步行、骑车、坐公交、乘汽车或轨道交通。把两份记录按时间对齐，就可以问一个具体的问题：给模型一段五分钟内的坐标，藏起出行方式，它能把这一段认出来吗？[微软 GeoLife 轨迹数据集](https://www.microsoft.com/en-us/download/details.aspx?id=52367)
+微软的 GeoLife 项目收集了志愿者的 GPS 轨迹。一份文件记录人在什么时间、什么位置，另一份文件记下部分参与者在什么时段采用了哪种出行方式。我们的课程项目用这些资料研究一个问题：当设备的记录质量改变，同一个人的这段出行还认得出来吗？把两份记录按时间对齐，就能给模型一段五分钟内的坐标，等它判断后再用真实出行方式核对。[微软 GeoLife 轨迹数据集](https://www.microsoft.com/en-us/download/details.aspx?id=52367)
 
 如果坐标足够密，一辆公交车减速、停在站点再加速，这段过程可能留在记录里。若只在进站前和出站后各记一次，两点间算出的却只是平均速度。反过来，即便车一直没动，连续几个定位点来回跳，也会算出一段虚假的运动。我们用同一段已知出行方式的轨迹改变记录条件，观察模型丢了哪些判断能力，再比较两种补救办法：预测前平滑坐标，或者训练时让模型见过质量较差的轨迹。
 
 ## 从一段带标签的轨迹到一次预测
 
-出行标签是一个时间区间。一段旅程可能先步行再乘车，两个交通方式交接的地方要先切开。团队实验也在记录文件边界或超过五分钟的中断处切开，再按钟表上的五分钟区间分组。一个区间内只保留单一标签，原始记录须至少有十个点、首尾相隔至少两分钟，并且能计算至少两段有效速度。同一个人按时间先后保留至多四百段，避免少数人占据大部分样本。最终得到 57 人的 10,391 段记录。模型的任务从这里开始，换乘时间已经由标签给定。
+出行标签是一个时间区间。一段旅程可能先步行再乘车，两个交通方式交接的地方要先切开。团队实验也在记录文件边界或超过五分钟的中断处切开，再按钟表上的五分钟区间分组。我们把标签归成步行（含跑步）、骑行、公交、汽车（含出租车）、轨道交通（含火车和地铁）五类。同一时段若有互相矛盾的标签，先排除冲突的那段时间。一个可以用于实验的窗口须有单一标签、至少十个点、首尾相隔至少两分钟，并且能计算至少两段有效速度。同一个人按时间先后保留至多四百段，避免少数人占据大部分样本。最终得到 57 人的 10,391 段记录。模型的任务从这里开始，换乘时间已经由标签给定。
 
 只有两三个坐标时，人也很难光凭经纬度判断在坐什么车。模型实际读取的是一行描述运动的数值。先按地球表面距离算相邻两点间走了多远，再除以时间差得到速度。把一段窗口内的速度放在一起，就能看出通常有多快、有多少段接近停住。路径总长除以首尾间的距离可以反映绕行程度。再加上加减速、转向、点数和平均记录间隔等，共有 18 项特征。稀疏采样会同时改变这些值：两次观测之间若有拐弯，用直线连起它们，计算出来的路程就会变短。
 
@@ -28,7 +28,7 @@ GeoLife 的原始资料里，一份文件记录人在什么时间、什么位置
   {label:"衡量变化",nodes:[{title:"对照同一批出行",detail:"分别计算五类的识别表现，再检查有多少窗口获得了预测，以及谁的结果发生了变化。"}]}
 ]} />
 
-拿到预测后，把它填回原本带标签的窗口。把公交猜成骑行，公交这一类就漏掉一段，骑行这一类也多认进一段。**F1** 同时衡量本类被认回的比例和判成这一类的结果有多可信。五类各算一次，再等权平均，得到下文的**宏平均 F1**，取值从 0 到 1。观测太少而拒判的窗口，仍算作真实类别的一次漏检。另外记录获得了有效预测的窗口比例，叫作**覆盖率**。前者回答分得好不好，后者回答有多少段还能分。
+三个测试组的预测汇到一起，每个窗口都只由没见过这位参与者的模型作答。接下来逐个和真实标签比较。把公交猜成骑行，公交这一类就漏掉一段，骑行这一类也多认进一段。**F1** 同时衡量本类被认回的比例和判成这一类的结果有多可信。五类各算一次，再等权平均，得到下文的**宏平均 F1**，取值从 0 到 1。观测太少而拒判的窗口，仍算作真实类别的一次漏检。另外记录获得了有效预测的窗口比例，叫作**覆盖率**。前者回答分得好不好，后者回答有多少段还能分。
 
 ## 相邻的 GPS 点各自跳动时，平滑能挽回什么
 
@@ -100,7 +100,7 @@ GeoLife 的原始资料里，一份文件记录人在什么时间、什么位置
   <p class="explainer-note">每条线表示同样长的一段时间，圆点是保留的观测，阴影是不能取点的时段。图中用五个点示意。下方的增益按全部配对窗口计算，每个窗口三种取法的点数相同，窗口之间的点数可以不同。</p>
 </figure>
 
-中段断讯时，混合训练仍有帮助，但只保留了规则间隔下约 **56.5% 的增益**。这个比例是同一批窗口上两种增益之比。直观上，一段可能有停车、变速或转向的时间被整段漏掉，起点、终点和点数再相似，也无法把其中的运动还原。进一步在训练时也加入中段断讯，确实改善了这种缺口上的成绩，同时降低了规则间隔下的成绩。部署到新设备前，先了解它一般怎样丢点，比单独知道平均多久记一次更有参考价值。
+图里的“增益”是同一种观测条件下，混合训练比原始训练多出的 F1。规则采样时，两种模型分别约为 0.655 和 0.417；换成中段断讯，混合训练降到 0.592，原始训练却升到 0.458。两者的差距一起被这两项变化缩小，约留下原来 **56.5% 的训练增益**，指的是两个模型之间的分差。被漏掉的时段确实无法还原，但两种模型对剩余线索的反应并不相同。这也解释了为什么“训练带来的优势减半”不能读作“识别能力减半”。进一步在训练时也加入中段断讯，确实改善了这种缺口上的成绩，同时降低了规则间隔下的成绩。部署到新设备前，先了解它一般怎样丢点，比单独知道平均多久记一次更有参考价值。
 
 ## 两分钟才有一个点时，哪些窗口还能分类
 
@@ -110,44 +110,20 @@ GeoLife 的原始资料里，一份文件记录人在什么时间、什么位置
 
 ## 独立预研怎样接进团队实验
 
-我先做了一轮独立的服务器预研，在真实预测中可以找到这样一个窗口。它标注为公交，原始的 150 个观测点交给原始训练模型，预测也是公交。把最小间隔设为 60 秒后，只剩 5 个点，同一个模型改判骑行。把**同样的 5 个点**交给混合训练模型，预测又回到公交。这一段可以看到错误发生在哪一次判断。至于哪项特征足以决定某棵树的选择，单凭这条预测记录无法确定。
+在正式的团队实验之前，我先做了一轮服务器预研。那一轮按另一套切窗规则保留了 56 人的 8,661 段轨迹。下面这一段来自其中一名测试用户，真实标签为公交。我取出当时保存的两份随机森林，重新从定位点计算特征，复查了这段行程的预测。
 
-下表和图保留了这轮预研的完整四种组合，便于横向读出同一种观测经过不同处理会怎样。预研按另一套切窗规则选了 56 人的 8,661 段轨迹，正式团队实验统一了时间窗口和特征计算，所以上文团队结果与这里分别报告。
-
-| 测试输入 | 原训练 | 仅测试平滑 | 混合训练 | 混合加平滑 |
-| --- | --- | --- | --- | --- |
-| 原始记录 | 0.75 | 0.68 | 0.75 | 0.72 |
-| 10 米独立抖动 | 0.42 | 0.67 | 0.66 | 0.69 |
-| 最小 60 秒采样间隔 | 0.43 | 0.43 | 0.65 | 0.65 |
-
-<figure class="article-explainer" data-kind="bars" aria-labelledby="geolife-f1-chart" aria-describedby="geolife-f1-scale">
-  <figcaption id="geolife-f1-chart"><strong>独立预研中，同一批测试用户遇到三种记录条件后的得分</strong></figcaption>
-  <div class="explainer-bars">
-    <section class="explainer-bar-group" aria-labelledby="geolife-original">
-      <h4 id="geolife-original">原始记录</h4>
-      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.75" aria-label="原训练的宏平均 F1" aria-valuetext="0.75"></meter><strong aria-hidden="true">0.75</strong></div>
-      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.68" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.68"></meter><strong aria-hidden="true">0.68</strong></div>
-      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.75" aria-label="混合训练的宏平均 F1" aria-valuetext="0.75"></meter><strong aria-hidden="true">0.75</strong></div>
-      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.72" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.72"></meter><strong aria-hidden="true">0.72</strong></div>
-    </section>
-    <section class="explainer-bar-group" aria-labelledby="geolife-jitter">
-      <h4 id="geolife-jitter">10 米独立抖动</h4>
-      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.42" aria-label="原训练的宏平均 F1" aria-valuetext="0.42"></meter><strong aria-hidden="true">0.42</strong></div>
-      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.67" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.67"></meter><strong aria-hidden="true">0.67</strong></div>
-      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.66" aria-label="混合训练的宏平均 F1" aria-valuetext="0.66"></meter><strong aria-hidden="true">0.66</strong></div>
-      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.69" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.69"></meter><strong aria-hidden="true">0.69</strong></div>
-    </section>
-    <section class="explainer-bar-group" aria-labelledby="geolife-sparse">
-      <h4 id="geolife-sparse">最小 60 秒采样间隔</h4>
-      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.43" aria-label="原训练的宏平均 F1" aria-valuetext="0.43"></meter><strong aria-hidden="true">0.43</strong></div>
-      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.43" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.43"></meter><strong aria-hidden="true">0.43</strong></div>
-      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.65" aria-label="混合训练的宏平均 F1" aria-valuetext="0.65"></meter><strong aria-hidden="true">0.65</strong></div>
-      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.65" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.65"></meter><strong aria-hidden="true">0.65</strong></div>
-    </section>
-  </div>
-  <p class="explainer-note" id="geolife-f1-scale">条长对应宏平均 F1，量尺统一为 0 到 1，越高越好。五类出行方式等权。在 60 秒这一组里，短时平滑没有改变坐标，两种训练方式各自打开或关闭平滑，得分都相同。</p>
+<figure class="article-explainer" aria-labelledby="geolife-speed-title">
+  <figcaption id="geolife-speed-title"><strong>同一段公交行程，采样前后可以看到怎样的速度变化</strong></figcaption>
+  <img src="/images/geolife-bus-sampling.svg" alt="两幅图共用时间和速度刻度。原始轨迹多次接近零速，每分钟只留一点以后只剩四段平均速度，均高于停驶门槛。" width="580" height="470" loading="lazy" style="width:100%;height:auto;" />
+  <p class="explainer-note">每一段的速度都用相邻两个定位点间的直线距离除以经过时间计算。横轴使用相对时间。下图最后一个点在第 240 秒，此后到窗口结束，没有第二个保留点可以计算速度。</p>
 </figure>
 
-预研还有一个后续对照。直接平滑原始测试坐标会掉分。如果训练坐标也按同一方式平滑，可以挽回其中一部分。换成强烈的独立抖动，两端都平滑却可能更差。正式实验把训练方式和测试时的处理分开控制，才可以追问一次改善是来自新增的训练样本，还是来自同一个模型读到的坐标变了。
+原记录约每两秒有一个定位点。相邻点之间约 15% 的速度低于每秒半米，能看到几段几乎停住的时间。每分钟只留一个点后，150 个点缩成 5 个，四段算出的平均速度都高于这个门槛。两组相邻点速度的平均值仍然相近，能看到的停走节奏却变了。
 
-我参与的部分包括服务器预研的窗口和扰动处理、模型与评分对照，以及小组报告的实验分析和图表。正式流程沿用了预研的扰动方法，再统一团队的数据处理和评估。这里的结论针对离线、已经知道出行方式分界的 GeoLife 片段。若要做实时出行日志，还需要解决何时发生换乘，以及只能用当前和过去坐标时怎样识别这两个问题。
+只用原记录训练的模型，把上图认成公交、下图认成骑行。再把下图同样五个点交给训练时见过稀疏观测的模型，预测回到了公交。改变的是模型怎样使用剩下的特征。它仍只有四段速度，这四段平均值看不出具体在哪些时刻停过车。至于模型改判时究竟用了什么特征，还得另做对照才能确定。
+
+这轮预研让我们在团队实验里保留了两个可以分开比较的选择。固定模型、只改变输入，能看见记录方式怎样造成误判；固定输入、更换训练方式，才能判断其中多少错误可以靠训练挽回。
+
+## 我参与的部分
+
+我参与了服务器预研的切窗、扰动处理、模型和评分对照，以及小组报告的实验分析和图表。正式流程沿用了预研的扰动方法，再统一团队的数据处理和评估。这里的结论针对离线、已经知道出行方式分界的 GeoLife 片段。若要做实时出行日志，还需要解决何时发生换乘，以及只能用当前和过去坐标时怎样识别这两个问题。

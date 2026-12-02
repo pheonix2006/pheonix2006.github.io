@@ -24,7 +24,7 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByRole('heading', { name: '实习经历' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '项目经历' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '技术方向' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'MindForge' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'MindForge', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: '深度赋智（DeepWisdom / Atoms）' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cummins China' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pi-AEvo 分类研究智能体' })).toBeVisible();
@@ -84,10 +84,10 @@ test.describe('Dante shell migration', () => {
 
   test('every homepage project card opens a project article', async ({ page, request }) => {
     await page.goto('/');
-    const cards = page.locator('section[aria-labelledby="selected-projects"] article h3');
-    const titles = await cards.count();
+    const cards = page.getByRole('region', { name: '项目经历' }).getByRole('heading', { level: 4 });
     const links = cards.getByRole('link');
-    await expect(links).toHaveCount(titles);
+    expect(await cards.count()).toBeGreaterThan(0);
+    await expect(links).toHaveCount(await cards.count());
 
     const entries = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute('href') ?? '')
@@ -100,31 +100,33 @@ test.describe('Dante shell migration', () => {
     }
   });
 
-  test('project lists use the last participation date rather than the article date', async ({ page }) => {
-    const readDates = (selector: string) => page.locator(selector).evaluateAll((nodes) =>
-      nodes.map((node) => [
-        node.querySelector('h2 a, h3 a')?.getAttribute('href') ?? '',
-        node.querySelector('time')?.getAttribute('datetime') ?? '',
-      ] as const)
-    );
-    const datesInOrder = (entries: Array<readonly [string, string]>) =>
-      entries.slice(1).every(([, date], index) => entries[index][1].localeCompare(date) >= 0);
-
-    await page.goto('/projects');
-    const projects = await readDates('.preview-list article');
-    expect(projects.length).toBeGreaterThan(0);
-    expect(datesInOrder(projects)).toBe(true);
-    const datesByProject = new Map(projects);
-    expect(datesByProject.get('/projects/autowork')).toBe('2026-07-02');
-    expect(datesByProject.get('/projects/auto-study-canvas-skills')).toBe('2026-10');
-    expect(projects.every(([, date]) => date > '2026-06-17')).toBe(true);
-
-    await page.goto('/');
-    const homepage = await readDates('section[aria-labelledby="selected-projects"] article');
-    expect(homepage.length).toBeGreaterThan(0);
-    expect(datesInOrder(homepage)).toBe(true);
-    for (const [href, date] of homepage) {
-      expect(date, href).toBe(datesByProject.get(href));
+  test('both project lists group the same entries in last-participation order', async ({ page }) => {
+    const expected = [
+      { title: '实习项目', entries: [
+        ['harbor-bohrium-evaluation', '2026-12-02'], ['mindforge-research-site', '2026-12-01'], ['eda-task-review', '2026-11-27'], ['cowork-harbor-eval', '2026-11-05'],
+        ['terminal-world', '2026-09-22'], ['claweval-openclaw', '2026-08-25'], ['autowork', '2026-07-02'],
+      ] },
+      { title: '课内项目', entries: [
+        ['geolife-robustness', '2026-12-02'], ['pi-aevo', '2026-11-27'], ['sparse-view-reconstruction', '2026-11-25'],
+      ] },
+      { title: '个人与开源项目', entries: [
+        ['auto-study-canvas-skills', '2026-10'], ['project-collaboration-kit', '2026-07-22'],
+      ] },
+    ];
+    for (const url of ['/', '/projects/']) {
+      await page.goto(url);
+      await expect(page.locator('.project-group-title')).toHaveText(expected.map(({ title }) => title));
+      for (const { title, entries } of expected) {
+        const group = page.getByRole('region', { name: title, exact: true });
+        await expect(group.getByRole('heading', { name: title, level: url === '/' ? 3 : 2 })).toBeVisible();
+        const cards = group.getByRole('article');
+        const links = cards.getByRole('heading', { level: url === '/' ? 4 : 3 }).getByRole('link');
+        expect(await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))))
+          .toEqual(entries.map(([id]) => `/projects/${id}`));
+        expect(await cards.locator('time').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('datetime'))))
+          .toEqual(entries.map(([, date]) => date));
+        await expect(cards.locator('.project-category-label')).toHaveText(entries.map(() => title));
+      }
     }
   });
 
@@ -139,6 +141,13 @@ test.describe('Dante shell migration', () => {
     const firstHeading = await sections.first().innerText();
     await sections.first().click();
     await expect(page.getByRole('heading', { name: firstHeading, exact: true })).toBeInViewport();
+    await expect(page.locator('.project-article .project-category-label')).toHaveText('实习项目');
+    await page.getByRole('link', { name: '返回项目列表' }).click();
+    await expect(page).toHaveURL(/\/projects\/#internship$/);
+    await expect(page.getByRole('heading', { level: 2, name: '实习项目' })).toBeInViewport();
+    await page.getByRole('navigation', { name: '项目分类' }).getByRole('link', { name: '课内项目' }).click();
+    await expect(page).toHaveURL(/#school$/);
+    await expect(page.getByRole('heading', { level: 2, name: '课内项目' })).toBeInViewport();
   });
 
   test('older and undated projects have no homepage card, listing entry or detail route', async ({ page, request }) => {
@@ -165,11 +174,17 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByText(/SWE-Bench|GAIA|Terminal Bench/).first()).toBeVisible();
   });
 
-  test('mobile homepage has no horizontal overflow', async ({ page }) => {
+  test('mobile project groups fit the viewport and support category navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    expect(overflow).toBe(false);
+    for (const url of ['/', '/projects/']) {
+      await page.goto(url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+    }
+    const schoolLink = page.getByRole('navigation', { name: '项目分类' }).getByRole('link', { name: '课内项目' });
+    await schoolLink.focus();
+    await schoolLink.press('Enter');
+    const schoolHeading = page.getByRole('heading', { level: 2, name: '课内项目' });
+    await expect(schoolHeading).toBeInViewport();
+    await expect(schoolHeading).toBeFocused();
   });
 });

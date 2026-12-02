@@ -2,10 +2,10 @@
 import { Image } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
-import siteConfig from '../../data/site-config';
+import siteConfig, { projectCategoryLabels } from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectParticipationDate from '../../components/ProjectParticipationDate.astro';
-import { isVisibleProject } from '../../lib/content';
+import { isVisibleProject, projectCategory } from '../../lib/content';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).filter(isVisibleProject);
@@ -20,6 +20,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const category = projectCategory(project.id);
 const { Content, headings } = await render(project);
 const sections = headings.filter(({ depth }) => depth === 2);
 const { title, description, lastParticipated, updatedDate, heroImage, tags, repo, url, urlLabel } = project.data;
@@ -27,10 +28,11 @@ const { title, description, lastParticipated, updatedDate, heroImage, tags, repo
 
 <BaseLayout title={`${title} - ${siteConfig.title}`} description={description} image={heroImage} pageType="article" class="narrow">
   <article class="project-article">
-    <a class="project-back" href="/projects"><span aria-hidden="true">←</span> 项目列表</a>
+    <a class="project-back" href={`/projects/#${category}`}><span aria-hidden="true">←</span> 返回项目列表</a>
 
     <header class="article-header">
       <div class="article-meta">
+        <span class="project-category-label">{projectCategoryLabels[category]}</span>
         <ProjectParticipationDate date={lastParticipated} />
         {updatedDate && <span>文章更新于 <FormattedDate date={updatedDate} /></span>}
       </div>

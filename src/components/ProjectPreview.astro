@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { projectCategoryLabels } from '../data/site-config';
+import { projectCategory } from '../lib/content';
 import ProjectParticipationDate from './ProjectParticipationDate.astro';
 
 interface Props {
@@ -11,6 +13,7 @@ interface Props {
 const { project, headingLevel = 'h2' } = Astro.props;
 const { title, description, lastParticipated, heroImage, tags } = project.data;
 const Heading = headingLevel;
+const categoryLabel = projectCategoryLabels[projectCategory(project.id)];
 ---
 
 <article class="content-preview">
@@ -21,6 +24,7 @@ const Heading = headingLevel;
   )}
   <div class="preview-body">
     <div class="preview-meta">
+      <span class="project-category-label">{categoryLabel}</span>
       <ProjectParticipationDate date={lastParticipated} />
       {tags && tags.length > 0 && <span>{tags.slice(0, 3).join(' / ')}</span>}
     </div>

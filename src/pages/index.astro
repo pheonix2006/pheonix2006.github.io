@@ -3,17 +3,16 @@ import { getCollection } from 'astro:content';
 import ProjectParticipationDate from '../components/ProjectParticipationDate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import siteConfig from '../data/site-config';
-import { isVisibleProject, sortByParticipationDesc } from '../lib/content';
+import { getResumeProject, groupVisibleProjects } from '../lib/content';
 
-const projectDates = new Map(
-  (await getCollection('projects')).filter(isVisibleProject).map((project) => [
-    `/projects/${project.id}`, project.data.lastParticipated,
-  ])
-);
-const resumeProjects = siteConfig.resumeProjects
-  .filter((project) => projectDates.has(project.href))
-  .map((project) => ({ ...project, lastParticipated: projectDates.get(project.href) }))
-  .sort((a, b) => sortByParticipationDesc(a.lastParticipated, b.lastParticipated) || a.href.localeCompare(b.href));
+const groupedProjects = groupVisibleProjects(await getCollection('projects'));
+const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
+  id, title,
+  cards: projects.flatMap((project) => {
+    const card = getResumeProject(project.id);
+    return card ? [{ ...card, lastParticipated: project.data.lastParticipated }] : [];
+  }),
+})).filter((group) => group.cards.length > 0);
 ---
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
@@ -121,36 +120,40 @@ const resumeProjects = siteConfig.resumeProjects
             <h2 id="selected-projects">项目经历</h2>
             <a href="/projects">查看项目长文</a>
           </div>
-          <div class="resume-list">
-            {
-              resumeProjects.map((project) => (
-                <article class="resume-item">
-                  <div class="resume-item-main">
-                    <h3>
-                      <a href={project.href}>{project.title}</a>
-                    </h3>
-                    <p class="resume-subtitle">{project.subtitle}</p>
-                    <p>{project.summary}</p>
-                    {project.related && (
-                      <p class="resume-proof-links">
-                        <a href={project.related.href} target="_blank" rel="noopener noreferrer">
-                          {project.related.label}
-                        </a>
-                      </p>
-                    )}
-                    <ul class="inline-list compact">
-                      {project.stack.map((tech) => (
-                        <li>{tech}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div class="resume-item-meta">
-                    <ProjectParticipationDate date={project.lastParticipated} />
-                  </div>
-                </article>
-              ))
-            }
-          </div>
+          {resumeGroups.map((group) => (
+            <section class="project-group" aria-labelledby={group.id}>
+              <h3 class="project-group-title" id={group.id}>{group.title}</h3>
+              <div class="resume-list">
+                {group.cards.map((project) => (
+                  <article class="resume-item">
+                    <div class="resume-item-main">
+                      <div class="resume-project-title">
+                        <h4><a href={project.href}>{project.title}</a></h4>
+                        <span class="project-category-label">{group.title}</span>
+                      </div>
+                      <p class="resume-subtitle">{project.subtitle}</p>
+                      <p>{project.summary}</p>
+                      {project.related && (
+                        <p class="resume-proof-links">
+                          <a href={project.related.href} target="_blank" rel="noopener noreferrer">
+                            {project.related.label}
+                          </a>
+                        </p>
+                      )}
+                      <ul class="inline-list compact">
+                        {project.stack.map((tech) => (
+                          <li>{tech}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="resume-item-meta">
+                      <ProjectParticipationDate date={project.lastParticipated} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
         </section>
       </div>
 

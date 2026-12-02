@@ -103,7 +103,7 @@ test.describe('Dante shell migration', () => {
   test('both project lists group the same entries in last-participation order', async ({ page }) => {
     const expected = [
       { title: '实习项目', entries: [
-        ['harbor-bohrium-evaluation', '2026-12-02'], ['mindforge-research-site', '2026-12-01'], ['eda-task-review', '2026-11-27'], ['cowork-harbor-eval', '2026-11-05'],
+        ['harbor-bohrium-evaluation', '2026-12-02'], ['eda-task-review', '2026-11-27'], ['cowork-harbor-eval', '2026-11-05'],
         ['terminal-world', '2026-09-22'], ['claweval-openclaw', '2026-08-25'], ['autowork', '2026-07-02'],
       ] },
       { title: '课内项目', entries: [
@@ -150,10 +150,10 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByRole('heading', { level: 2, name: '课内项目' })).toBeInViewport();
   });
 
-  test('older and undated projects have no homepage card, listing entry or detail route', async ({ page, request }) => {
+  test('projects outside the public selection have no card, listing entry or detail route', async ({ page, request }) => {
     const excluded = [
       'magicpose', 'you-in-parallel-universes', 'dify-rag-system', 'ai-agent-framework',
-      'table2image', 'iov-text2sql', 'coding-synthesis',
+      'table2image', 'iov-text2sql', 'coding-synthesis', 'mindforge-research-site',
     ];
     for (const index of ['/', '/projects/']) {
       await page.goto(index);
@@ -163,6 +163,12 @@ test.describe('Dante shell migration', () => {
     }
     for (const slug of excluded) {
       expect((await request.get(`/projects/${slug}/`)).status(), slug).toBe(404);
+    }
+    const sitemap = await request.get('/sitemap-0.xml');
+    expect(sitemap.ok()).toBe(true);
+    const sitemapText = await sitemap.text();
+    for (const slug of excluded) {
+      expect(sitemapText).not.toContain(`/projects/${slug}`);
     }
   });
 

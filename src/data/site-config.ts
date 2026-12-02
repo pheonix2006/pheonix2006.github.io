@@ -135,14 +135,6 @@ export const siteConfig = {
       summary: '参与电路任务的试跑与题面复核，对照接口、时序和实际验收，梳理功能正确性与综合计数的评分范围。',
     },
     {
-      title: 'MindForge 研究团队网站',
-      category: 'internship',
-      href: '/projects/mindforge-research-site',
-      subtitle: '研究团队网站和 Markdown 发稿',
-      stack: ['React', 'FastAPI', '内容发布'],
-      summary: '参与团队网站上线，完善移动导航和文章直达，实现在同一份稿件中维护正文、摘要和实验图表。',
-    },
-    {
       title: 'Pi-AEvo 分类研究智能体',
       category: 'school',
       href: '/projects/pi-aevo',

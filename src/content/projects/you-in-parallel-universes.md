@@ -1,7 +1,8 @@
 ---
 title: 'You in Parallel Universes'
-description: 'UCUG1505 Art final project：一个用手势、摄像头和多节点 AI pipeline 生成个性化平行宇宙漫画的互动装置。'
+description: '互动展览里的 AI 漫画装置。观众靠手势抽取一个主题并拍照，系统据此写故事、绘制漫画，再把作品加入现场画廊。'
 pubDate: 2026-06-17
+updatedDate: '2026-12-02'
 heroImage: ../../assets/you-in-parallel-universes-poster.png
 repo: https://github.com/pheonix2006/You-in-parallel-universes
 url: https://www.bilibili.com/video/BV1JFLV6yEEF/
@@ -11,148 +12,93 @@ tags: ['AI Agent', 'LangGraph', 'FastAPI', 'React', 'MediaPipe', 'SSE', 'Generat
 
 ## 项目是什么
 
-You in Parallel Universes 是我在 UCUG1505 Art final project 里做的一件 AI 互动装置。课程最后成绩是 A。
+You in Parallel Universes 是我为 UCUG1505 Art final project 做的一件互动装置。观众走到摄像头前，用手势选一个视觉世界，再确认拍照。系统从照片中的姿态、服装和环境里取材，编一段属于这个人的故事，然后生成一张多格漫画。体验完成以后，作品还可以在装置的画廊里轮播。
 
-观众站到摄像头前，不需要键盘，也不需要鼠标，只用几个手势就能完成一次体验：抽取一个视觉世界，确认拍照，等待系统生成故事和漫画。最后出现的不是一张普通自拍，而是一页关于“平行宇宙里的另一个自己”的多格漫画。模型会把照片里的表情、姿态、衣服和背景都当成线索，写出一个短故事，再把它画出来。
+我独立负责概念、前后端、模型接入、测试和现场调试。项目最后完成了课程展示，课程成绩是 A。作品的参与方式和现场输出见 [演示录像](https://www.bilibili.com/video/BV1JFLV6yEEF/)。
 
-这个项目从概念设计、前后端实现、LangGraph pipeline、prompt 调试、模型接入、测试到现场调试，都是我一个人完成的。
+## 先决定观众怎样成为故事的一部分
 
-## 为什么要做成这样
+课程要求里还有一个很重要的限制，作品在展览中要能通过手势完成体验。人走到装置前，首先需要看见自己的站位，也要知道系统有没有读懂自己的动作。拍照以后，故事和漫画还需要等待生成。整个过程因此要同时做好两件事，让观众知道什么时候可以作决定，也让人明白等待的这段时间系统正在做什么。
 
-这门课是艺术展示课，作品要面向现场观众，而不是面向坐在电脑前慢慢操作的用户。课程要求里还有一个很重要的限制：不能依赖键盘、鼠标这类常规输入。这个限制反而决定了项目的形态。
+我最早做的是把随机谚语、用户照片和漫画故事组合起来。做了一段时间后，我发现谚语会提前规定故事要表达什么。模型得先解释谚语，再给照片中的人安排位置。照片里本来有可以发展成情节的表情或动作，却可能和谚语要表达的意思无关。后来我把随机性挪到故事的**世界设定**。观众仍能抽到出乎意料的题材，主题只规定这个世界的背景和视觉风格，人物与小故事由照片引出。这样一改，也就有了两个独立的工作。先决定故事发生在哪里，再用照片决定这个人在那里遇到了什么。
 
-如果把它做成普通网页，观众要读说明、点按钮、上传照片，体验会很像一个工具。但展览现场的参与方式应该更直接：人走到装置前，系统能看见他；他做一个手势，系统就给出反馈；拍照、生成、展示都在同一个空间里完成。
+我在一次公开提交中把这次变化落实到界面和后端。界面加了主题抽取、确认和倒计时，后台把主题世界观接进脚本提示，把对应的视觉风格接进图像生成。等待阶段又用同一主题显示概念图和轮播画面。观众抽到的主题因此贯穿了屏幕、故事和图像。 [主题抽取与项目改名 PR](https://github.com/pheonix2006/You-in-parallel-universes/pull/1)
 
-所以我把交互压缩成一条很短的路径：摄像头画面、手势确认、倒计时、流式生成、gallery 轮播。读者可以把它理解成一个“站在屏幕前就能玩的 AI 漫画拍照亭”，只是后面的生成流程比普通拍照亭复杂得多。
+## 一个手势要经过哪些判断才会拍照
 
-## 我中途改掉了原方案
+手势动作在网页里分两层处理。第一层是识别。MediaPipe Hands 给出手部关键点，前端根据手指的姿态判断当前更接近 OK、peace 还是摊开手掌。这个结果来自实时画面，短暂抖动或丢帧都可能影响识别。第二层才判断这个手势能不能在当前界面执行、需不需要保持一段时间。
 
-最早的想法不是“平行宇宙”。我一开始想做的是“用户照片 + 随机谚语 + 漫画故事”：谚语里通常有隐喻和情节，听起来很适合拿来生成漫画。
-
-但做了一段时间后，我发现这个方向不太对。随机谚语不一定适合当前观众。比如一个人的表情、动作、衣服、背景都很有特点，但谚语本身如果没有给模型留下足够空间，生成结果反而会被限制住。故事要先解释谚语，再把用户塞进去，很多时候像是在硬凑。
-
-后来我把问题改成：不要求模型解释一个固定文本，而是让它从观众当下的状态出发，想象“另一个世界里的这个人”。这样照片本身就变成了故事的入口。有人穿得正式，模型可以把他写成星际会议里的代表；有人表情夸张，模型可以把这个表情变成漫画冲突；背景里有同伴，也可以进入故事。
-
-这个改动对最终效果影响很大。它不是简单换了一个主题名，而是把项目从“围绕谚语做生成”改成了“围绕观众本人做生成”。
-
-## 一次完整体验
-
-现场使用时，流程大概是这样：
-
-1. 观众走到摄像头前，页面进入相机状态。
-2. 系统识别手势。peace 可以进入主题抽取，OK 可以确认，open palm 可以取消或唤醒。
-3. 主题抽取用类似抽卡的动画呈现，观众可以确认，也可以重新抽。
-4. 确认后进入 3 秒倒计时，前端抓拍当前画面。
-5. 后端开始生成，前端通过 SSE 逐步显示主题、思考文本、脚本和漫画结果。
-6. 漫画完成后进入展示页；一段时间无人操作后，系统会进入 gallery，轮播历史作品。
-
-这里最容易被忽略的是反馈。手势交互不像鼠标点击那么确定，观众也不一定知道系统有没有看懂自己。所以我加了手部骨架覆盖、进度环、倒计时闪白、生成中的文本提示和 gallery。它们不是装饰，而是在告诉观众：系统看到你了、动作正在确认、照片已经拍下、故事正在生成、生成结果会留在现场继续展示。
-
-## 系统怎么拆
-
-代码上我把项目拆成前端交互层、后端生成层和模型 provider 层。前端负责摄像头、手势识别和页面状态；后端负责启动生成流程、调用模型、记录 trace 和保存结果；provider 层把不同模型服务包起来，避免整个系统绑死在一个图像生成接口上。
+在相机页面做 peace 手势会进入主题抽取。同一个手势在抽取页可以重抽，在画廊可以唤醒装置。摊开手掌用于退出抽取。确认拍照需要持续做 OK，进度环让人看到动作正在被确认。短时间丢失手部信号时，界面给恢复识别留出一点余量。动作已经生效后有短暂的冷却时段。倒计时和生成页面没有会触发新一轮工作的手势映射，多帧识别继续运行时也不会因为一个手势重复开始。 [手势与页面状态映射](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/frontend/src/constants/gestureMap.ts) · [手势确认实现](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/frontend/src/hooks/useGestureConfirm.ts)
 
 ```mermaid
 flowchart TB
-    subgraph Frontend["前端交互层"]
-        Camera["Camera Stream"]
-        MediaPipe["MediaPipe Hands"]
-        Gesture["Gesture Detection<br/>debounce / hold / cooldown"]
-        State["React AppState<br/>camera / draw / countdown / generating / gallery"]
-        SSE["SSE Client"]
-    end
-
-    subgraph Backend["后端生成层"]
-        FastAPI["FastAPI /api/generate"]
-        Graph["LangGraph Pipeline"]
-        Trace["LangSmith + JSONL Trace"]
-        History["History & Static Storage"]
-    end
-
-    subgraph AI["AI Provider 层"]
-        LLM["OpenRouter-compatible LLM"]
-        Image["Replicate / DashScope / OpenRouter Image"]
-    end
-
-    Camera --> MediaPipe --> Gesture --> State
-    State -->|"captured image + theme id"| FastAPI
-    FastAPI --> Graph
-    Graph --> LLM
-    Graph --> Image
-    Graph --> Trace
-    Graph --> History
-    Graph -->|"theme / thinking / script / comic"| SSE
-    SSE --> State
+    Camera["相机就绪"] -->|"peace"| Draw["抽取主题"]
+    Draw -->|"peace"| Draw
+    Draw -->|"摊开手掌"| Camera
+    Draw -->|"持续 OK 并确认主题"| Count["倒计时后拍照"]
+    Camera -->|"持续 OK"| Count
+    Count --> Generate["显示脚本和绘制进度"]
+    Generate -->|"收到漫画地址"| Show["展示漫画"]
+    Generate -->|"接到错误"| Camera
+    Show -->|"持续 OK"| Camera
+    Camera -->|"空闲"| Gallery["历史作品轮播"]
+    Show -->|"空闲"| Gallery
+    Gallery -->|"peace"| Camera
 ```
 
-这个拆法的好处是，每一层的问题都能分开看。前端手势误触，不应该和模型生成失败混在一起；图像 provider 不稳定，也不应该影响主题抽取和前端状态机的逻辑。
+主题抽取是可选的。观众可以在相机页直接确认拍照，后台会为这一轮选择主题。如果观众已在页面确认主题，前端就把它随照片传给后端。每轮结束后回到相机页时，抽取结果也会被清理，避免下一个观众沿用上一轮的选择。相机组件则一直保持挂载。界面切到等待或画廊时，可以暂时隐藏这部分画面，回到相机页后继续用已有视频流。这样既能让初次体验的观众有更短的参与路径，也能让抽取、确认和重抽成为展览的一部分。 [前端页面状态与相机生命周期](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/frontend/src/App.tsx)
 
-## 前端：把手势做成可用的交互
+## 一张照片怎样经过脚本和绘制
 
-前端用 React、TypeScript、Vite 和 Tailwind 写。它的核心不是页面路由，而是状态机：相机准备、主题抽取、倒计时、生成中、漫画完成、gallery。摄像头组件在这些状态之间尽量保持挂载，避免反复请求权限和重启视频流。
+倒计时结束，前端从当前视频画面抓拍，把图片和可能已经选好的主题编号交给 FastAPI。后端用 LangGraph 组织脚本生成、图像提示构造、绘制和保存。**节点**是一个有具体输入和输出的步骤。脚本节点需要照片和世界设定，输出镜头数、有序分镜和每个画面的描述。绘制阶段需要这些分镜、视觉风格和参考图。把中间材料明确下来，后续就可以单独检查是脚本没有用上照片里的信息，还是从脚本转为图像提示时漏掉了内容。 [脚本节点](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/nodes/script_node.py) · [流程状态图](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/graphs/pipeline_graph.py)
 
-手势识别分两层。第一层用 MediaPipe Hands 的 21 个手部关键点做几何判断，识别 OK、peace 和 open palm。第二层才是交互确认：debounce 用来过滤短暂误判，hold 用来要求用户持续做出高风险动作，grace 用来处理短暂丢帧，cooldown 用来避免一个动作连续触发多次。
-
-这部分看起来像调参数，但它决定了作品能不能在现场使用。如果观众稍微抖一下手就拍照，体验会很糟；如果每个动作都要等太久，大家又会觉得系统没有反应。所以我把不同动作区分开：确认拍照这类操作更保守，抽主题和取消这类操作可以更轻一些。
-
-## 后端：不是只调一次模型
-
-后端用 FastAPI 暴露 `/api/generate`，前端通过 SSE 接收生成进度。这里没有把逻辑写成“一次请求一个大 prompt”，而是用 LangGraph 拆成多个节点。
+主题包在这里有两种用途。世界设定会先交给写故事的模型，影响故事发生的环境和事件。视觉风格参与后面的出图，影响漫画应当呈现的样式。照片也出现两次，先让能读图的模型提取和内容相关的线索，再作为参考图交给绘制服务。因此，核对生成结果时可以先对照脚本有没有承接观众与场景线索，再看图像是否表达了脚本中的分镜。两步都有明确输入，修改它们造成的差别也可以分别观察。
 
 ```mermaid
-flowchart LR
-    Start["START"] --> Script["生成漫画脚本"]
-    Script --> Prompt["构造图像 prompt"]
-    Prompt --> Check{"prompt 是否过长?"}
-    Check -->|是| Condense["压缩 prompt"]
-    Check -->|否| Comic["生成漫画"]
-    Condense --> Comic
-    Comic --> Route{"生成是否成功?"}
-    Route -->|成功| Save["保存图片和历史"]
-    Route -->|被拦截| Revise["改写后重试"]
+flowchart TB
+    Input["照片与主题编号"] --> Script["按世界设定写分镜"]
+    Script --> Prompt["把分镜和视觉风格组合成绘制要求"]
+    Prompt --> Limit{"绘制提示超过上限？"}
+    Limit -->|"超过"| Condense["缩短绘制提示"]
+    Limit -->|"合适"| Draw["用提示和参考图生成漫画"]
+    Condense --> Draw
+    Draw --> Result{"绘制结果"}
+    Result -->|"取得图像"| Save["保存作品、缩略图和历史条目"]
+    Result -->|"满足有限重试条件"| Revise["调整分镜后重新构造提示"]
     Revise --> Prompt
-    Save --> End["END"]
+    Result -->|"其余失败"| End["结束这次生成"]
+    Save --> Show["界面取得漫画地址"]
 ```
 
-实际流程里，脚本生成、prompt 构造、prompt 压缩、图像生成、失败改写和结果保存都有独立节点。前端看到的 theme、thinking、script、comic、done/error 这些事件，也是从这条流程里逐步发出来的。
+长分镜形成的绘制提示可能超出图像接口适用的长度。状态图会先判断长度，必要时经过压缩节点，再尝试绘制。图像生成也有一条有条件的改稿分支，只尝试有限的次数。这样的取舍保存了可单独检查的脚本，又让整条路径有明确的结束。要把画面交给现场屏幕，还要先将图像写入本地，得到可访问的漫画和缩略图地址，记录作品在历史列表中的位置。保存节点的输出才是界面展示和之后轮播的依据。 [提示构造](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/nodes/prompt_node.py) · [作品保存](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/nodes/save_node.py)
 
-我这么做不是为了把架构画复杂，而是为了调试。生成式项目的问题经常不在最后一步：可能是照片信息没有被脚本用上，可能是脚本很好但 prompt 太长，可能是图像 provider 拦截了某个词，也可能是结果保存失败。如果所有逻辑都塞进一个函数，出错时只能猜。拆成节点后，每一步的输入、输出和耗时都能单独回看。
+## 怎样让观众知道等待到了哪一步
 
-## 我最重视的是可观测性
+网页用 **SSE**（Server-Sent Events，服务端发送事件）接收进度。一次拍照只需要发起一条生成请求。后台在不同阶段往同一个响应里写事件。主题确定后，页面显示本轮的视觉世界。脚本还在处理时，可以看到生成中的反馈。收到已经通过格式校验的脚本后，页面进入绘制阶段，并用主题场景轮播占住这段较长的等待。作品事件到达才显示最终图片。这样每次画面变化都对应后台实际达到的阶段。
 
-这个项目里，我最在意的不是“能不能调用模型”，而是 AI pipeline 出问题时能不能知道问题在哪里。
+这里有三个容易混的信号。脚本就绪意味着故事结构已生成。作品事件带有图片地址和历史标识，代表结果已走到保存节点。流结束表示响应可以收尾。前端通过作品事件切到漫画展示，后台抛异常时则按脚本服务、图片服务或其他错误向前端发事件，处理代码保留错误并把页面状态带回相机。等待、恢复和完成分别对应哪一项材料，可以沿接口直接核对。 [后端生成事件](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/routers/generate.py) · [浏览器事件解析](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/frontend/src/services/api.ts)
 
-多节点生成系统如果没有 trace，很快就会变成黑盒。模型看起来输出得不错，但真正跑起来会出现很多小问题：某个节点忘了传字段，某次生成结果没有保存，某个 provider 返回了不稳定的错误，或者 prompt 被改到后面已经偏离了最初目标。没有记录的话，人只能反复充当反馈器：跑一次，发现问题，描述给模型，再让模型改。
+| 观众看到的阶段 | 后台此时拿到了什么 | 为什么在此时更新 |
+| --- | --- | --- |
+| 主题背景出现 | 当前采用的主题名称与标识 | 让重抽、直接拍照和随机后备选择都对应到正确主题 |
+| 从脚本等待切到场景轮播 | 已校验的多格脚本 | 说明故事第一段完成，后面在绘制 |
+| 展示完整漫画 | 图片、缩略图和历史记录引用 | 画面可以读取，完成作品也有入口进入后续轮播 |
+| 回到相机 | 本轮结束后的页面状态 | 让下一轮重新收集照片和主题 |
 
-所以我在后端保留了节点级记录：每个节点的输入、输出、reasoning、时间戳和耗时都会被写下来。外部可以接 LangSmith，本地也有 JSONL trace，方便离线检查。API 层也保留 request id、慢请求日志和错误分类。
+## 怎样定位一轮生成里的问题
 
-这和我后来做 Agent / 多节点 DAG 的经验是一致的：先建立 feedback loop，再谈自动化迭代。系统必须能告诉开发者“哪一步出了什么问题”，否则 AI 写再多代码，最后还是要靠人肉验收来补反馈。
+我为后端保留了节点级输入输出，也就是 **trace**（执行轨迹）。收集器在运行时跟着图的节点更新，记录步骤名、输入、输出和执行结果，最后写为本地 JSONL，每行对应一份可独立读取的记录。也可以接入 LangSmith，查看同一轮里模型和服务的调用层次。对于本地记录，长图片字段会以占位信息表示，便于回看是否带了参考图。项目中真正有用的信息是每一步交出了什么，以及下一个节点实际拿到了什么。 [追踪收集器](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/graphs/trace_collector.py) · [本地轨迹存储](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/backend/app/graphs/trace_store.py)
 
-## 模型接入和主题系统
+如果漫画的画面与故事无关，可以先回看脚本是否已经给出预期的分镜，再看出图输入是否包含那些分镜。如果图片生成完成但画廊找不到，可以沿保存输出检查作品和缩略图地址、历史条目是否存在。模型生成文字和图片可以换服务，但上游交给模型的任务和下游要消费的结构需要保留一致。通过这种方式，问题可以落到一层接口，也能把模型效果和工程故障分开处理。
 
-LLM 侧使用 OpenAI-compatible chat completions，默认通过 OpenRouter 接入；图像生成侧做了 provider factory，支持 Replicate、DashScope 和 OpenRouter image provider。生成式项目很容易受模型能力、价格、速度和稳定性影响，所以我不想把项目写死在一个服务上。
+## 测试怎样覆盖现场的交接
 
-主题系统被抽象成 ThemePack。每个主题包含世界设定、视觉风格、图标和颜色。仓库里有 17 个主题定义。对外介绍时，我更倾向于把它们描述成“奇幻狩猎、魔法校园、赛博城市、复古游戏、东方水墨、太空歌剧”这类泛化主题，而不是强调具体商业 IP 名称。
+在做展览交互时，手势识别、动画和两次外部模型调用连在一起。每次修改都现场重跑的话，难以分清差异来自改动还是某次模型生成。前端测试分别检查手势算法、持续确认、页面状态和接口消费，再用浏览器测试覆盖核心交互。后端先单独测格式校验、提示构造、各节点路由和保存功能，再用有固定返回值的测试看整条流程能不能把数据交到下一步。
 
-## 测试和边界
+仓库里有一份完整生成的录制与回放测试。它把语言模型的脚本输出和图像服务的结果按调用顺序保存。回放时使用固定响应，检查结构化分镜的实际数量、必要字段以及保存后返回的图片、缩略图和历史标识。这条测试能在改动代码后检查节点间的约定，真实模型或新主题的画面效果仍要回到实际生成和展示中判断。 [生成流程回放测试](https://github.com/pheonix2006/You-in-parallel-universes/blob/main/tests/backend/integration/test_full_pipeline_contract.py)
 
-这个仓库里保留了比较完整的测试资产。后端有 unit tests 覆盖 schema、配置、prompt、节点、provider、storage 和 trace；也有 integration tests 覆盖 pipeline contract、trace 集成和图像生成流程。真实外部 API 的 smoke test 做了显式开关，避免默认运行时产生调用成本。前端用 Vitest 测手势算法、gesture confirmation、组件状态和 API 层，Playwright 用来覆盖核心交互路径。
+## 这件作品验证了什么
 
-它也还有一些没有包装好的地方。README 和实际端口配置有过漂移；仓库当前没有 CI/CD、Docker 或公网部署配置；如果要把它从课程作品变成公开长期运行的系统，还需要补隐私告知、数据删除、第三方模型处理边界等内容。
+实际交付是一件可供展示的课程装置，保留了公开演示。它让我把同一条生成过程从两种视角看清楚。观众依据手势提示和画面切换判断接下来要做什么。开发者依据脚本、图像与轨迹判断生成进行到哪一步。两边共用明确的状态交接，程序才可以在等待中持续给出反馈，发生问题也能回到具体环节对照。
 
-这些限制我不会在作品介绍里藏起来。它已经完成了课程展示所需的闭环，但还不是一个可以直接长期上线的产品。
-
-## 结果和我带走的经验
-
-项目最终作为 UCUG1505 Art final project 完成，课程成绩是 A。对我来说，最重要的收获有三个。
-
-第一是产品判断。原来的谚语方案不是完全不能做，但它把模型限制在一个不自然的问题里。改成“平行宇宙里的另一个自己”后，照片里的真实线索终于能变成故事的一部分。
-
-第二是交互设计。艺术展示里的用户不会像使用后台系统那样耐心操作，所以手势、倒计时、流式反馈和 gallery 都要服务于现场体验。
-
-第三是 AI 工程架构。这个项目让我更明确地意识到，多节点 AI 系统不能只看最后输出。LangGraph、SSE、provider abstraction 和 trace 这些东西放在一起，才让一个生成流程变得可观察、可调试、可替换。
-
-## 链接
-
-- [GitHub Repository](https://github.com/pheonix2006/You-in-parallel-universes)
-- [Bilibili Demo](https://www.bilibili.com/video/BV1JFLV6yEEF/)
+如果把它长期用于公共场所，还会涉及现场拍摄告知、生成作品的保留和删除、外部服务如何处理参考图片。这些属于持续运行的设计范围。课程作品在受控的现场展示中完成了体验，代码、测试和演示保留了过程。 [源码](https://github.com/pheonix2006/You-in-parallel-universes) · [演示](https://www.bilibili.com/video/BV1JFLV6yEEF/)

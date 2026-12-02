@@ -147,8 +147,8 @@ test.describe('Dante shell migration', () => {
   test('blog detail preserves the real AORCHESTRA article', async ({ page }) => {
     await page.goto('/blog/aorchestra');
 
-    await expect(page.getByRole('heading', { name: 'AORCHESTRA - 智能体编排的未来' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /系统架构：四元组的魔法/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AORCHESTRA 如何按需创建子智能体' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '系统架构与四元组' })).toBeVisible();
     await expect(page.getByText(/SWE-Bench|GAIA|Terminal Bench/).first()).toBeVisible();
   });
 

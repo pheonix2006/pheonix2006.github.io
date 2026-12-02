@@ -47,10 +47,19 @@ GitHub 上的 Pull Request（PR）是提交给维护者审核的一组代码变�
 
 样题把预算计算放进可直接检查的函数。测试提供给定的生成阶段、目标时长和模拟的设备配置，然后查看预算怎样变化。从这里可以测试有时长限制时是否正确截断、缺少时长时如何处理，以及上下文空间会不会限制预算。每条检查只运行所需的计算，所以测试可以直接定位预算逻辑。选入的回归测试关注仓库已有的模型装载行为，例如重复进入使用模型的上下文时，应当沿用已经加载的模型。
 
-| 检查的行为 | 起始代码 | 应用参考补丁 |
-| --- | --- | --- |
-| 预算接口和相应的计算规则 | 选定检查未通过 | 选定检查全部通过 |
-| 已有的模型装载等行为 | 选定检查通过 | 同一批检查通过 |
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>同一批测试怎样读出 ACE-Step 补丁前后的差异</strong></figcaption>
+<table class="explainer-matrix">
+<thead>
+<tr><th scope="col">检查的行为</th><th scope="col">起始代码</th><th scope="col">应用参考补丁</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">预算接口和计算规则<br /><small>Fail-to-Pass</small></th><td data-tone="amber">选定检查未通过</td><td data-tone="teal">选定检查全部通过</td></tr>
+<tr><th scope="row">已有的模型装载等行为<br /><small>Pass-to-Pass</small></th><td data-tone="teal">选定检查通过</td><td data-tone="teal">同一批检查通过</td></tr>
+</tbody>
+</table>
+<p class="explainer-note">横着读，看一项行为加补丁前后是否变化。竖着读，参考补丁需要让两类检查都通过。</p>
+</figure>
 
 这些是归档两端测试日志留下的结果。记录提供的是选定用例的前后对照，可用于解释题包怎样区分两个版本。浏览这份归档时，我核对了代码、用例和既有日志里的具体结果。运行完整音频生成或验证各个后端还需要对应的实测。
 

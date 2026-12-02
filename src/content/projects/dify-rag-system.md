@@ -413,6 +413,17 @@ flowchart TB
 
 批处理从工作簿读取问题、评测范围、历史回答及历史评价。后两项留空时，仍然可以根据当前证据检查回答。Dify 返回的原始文本会被保存。解析器如果识别出预期结构，再拆出问题、重排片段和模型答案供判分。结果表同时保留原始返回、拆出的材料、格式状态和诊断，因此解析失败时还可以回看原始输出，判断是生成内容偏离约定，还是评测端提取失败。 [批处理实现](https://github.com/pheonix2006/dify-obd/blob/main/src/obd/processor/batch_processor.py#L1662-L1751)
 
+<figure class="article-explainer" data-kind="flow">
+<figcaption><strong>答案漏掉关键条件时，在哪一步检查证据</strong></figcaption>
+<ol class="explainer-flow">
+<li data-tone="blue"><strong>召回候选</strong><span>候选里找不到条件，检查入库范围、分区和召回。</span></li>
+<li data-tone="blue"><strong>重排后的文本</strong><span>候选里有，重排后没有，检查筛选和截断。</span></li>
+<li data-tone="teal"><strong>两份回答</strong><span>上下文里有，回答里没有，比较模型怎样使用同一份证据。</span></li>
+<li data-tone="amber"><strong>评测拿到的材料</strong><span>原始返回里有，解析后没有，查评分实际读到了什么。</span></li>
+</ol>
+<p class="explainer-note">把各阶段留下的材料放在一起看，能分清缺项发生在检索、作答还是解析。</p>
+</figure>
+
 | 逐题查看时碰到什么 | 下一步查什么 |
 | --- | --- |
 | 判分认为材料不足 | 检查召回候选与重排后的文本，判断材料从未找到还是后续被筛掉 |

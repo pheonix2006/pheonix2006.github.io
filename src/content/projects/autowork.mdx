@@ -38,6 +38,28 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 我用两种命令行子代理做过浏览器回归。测试中的工作会先记下已经开始，等待后再记完成。点击停止后，只有开始标记，运行会话和对应的残留进程均已清理，后台也留下子代理工具与本轮执行已取消的记录。这三个观察分别检查文件效果、进程效果和界面状态的来源。它们合在一起，可以识别按钮变了、任务却还在运行的问题。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>按下停止后，主任务与子代理各自怎样结束</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="blue">
+<h4>浏览器与主任务</h4>
+<ol class="explainer-flow">
+<li><strong>用户按下停止</strong><span>浏览器提交停止请求。</span></li>
+<li><strong>主任务收到取消</strong><span>等待子代理结果的调用要响应取消，并向对应后端转发。</span></li>
+<li><strong>页面收到终态</strong><span>后端的取消事件更新活动显示。</span></li>
+</ol>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>子代理与实际进程</h4>
+<ol class="explainer-flow">
+<li><strong>子代理可能仍在运行</strong><span>父任务收到请求时，子代理有自己的会话和命令。</span></li>
+<li><strong>子代理后端执行停止</strong><span>关闭承载会话，并清理它派生的进程。</span></li>
+<li><strong>工作确实没有继续</strong><span>回归同时核对残留进程与测试文件的完成标记。</span></li>
+</ol>
+</section>
+</div>
+</figure>
+
 ## 批准的是工具请求，恢复的是任务
 
 有些工具在执行前需要用户决定是否批准。用户的决定属于具体的工具请求，系统接下来可能需要恢复的却是包含这些请求的同一个任务。实际碰到的问题是，用户连续批准多项请求时，每项授权都触发一次调度，导致同一任务会被重复安排。

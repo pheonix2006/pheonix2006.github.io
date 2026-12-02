@@ -54,6 +54,27 @@ flowchart TB
 
 主题包在这里有两种用途。世界设定会先交给写故事的模型，影响故事发生的环境和事件。视觉风格参与后面的出图，影响漫画应当呈现的样式。照片也出现两次，先让能读图的模型提取和内容相关的线索，再作为参考图交给绘制服务。因此，核对生成结果时可以先对照脚本有没有承接观众与场景线索，再看图像是否表达了脚本中的分镜。两步都有明确输入，修改它们造成的差别也可以分别观察。
 
+<figure class="article-explainer" data-kind="layers" aria-label="两份输入怎样同时影响故事与漫画">
+<figcaption><strong>同一张照片和同一个主题，在两个生成阶段各用一次</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="blue">
+<h4>观众的照片</h4>
+<ol class="explainer-flow">
+<li><strong>写分镜时看内容</strong><span>从姿态、服装和场景提取能成为故事的细节。</span></li>
+<li><strong>画漫画时看参考</strong><span>把照片同时提供给绘制服务，让画面能参考这位观众的形象。</span></li>
+</ol>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>本轮选中的主题</h4>
+<ol class="explainer-flow">
+<li><strong>写分镜时用世界设定</strong><span>给角色安排故事发生的环境与事件。</span></li>
+<li><strong>画漫画时用视觉风格</strong><span>把主题的视觉要求和分镜一起组成绘制提示。</span></li>
+</ol>
+</section>
+</div>
+<p class="explainer-note">画面和故事对不上时，先看分镜用了哪些照片线索，再看出图时对应分镜和参考图有没有一起传过去。</p>
+</figure>
+
 ```mermaid
 flowchart TB
     Input["照片与主题编号"] --> Script["按世界设定写分镜"]

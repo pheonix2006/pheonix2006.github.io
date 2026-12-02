@@ -37,6 +37,27 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 加权分支两轮后在四个场景里都比自己的稀疏起点有更低的感知误差。真实图继续训练也会降低这一指标。以第二轮同预算真实图分支为参照，加权分支只有 Truck 的平均感知误差更低，并且它的像素指标仍低于本身的起点。两种参照回答不同问题，合起来能知道报告里的改善究竟来自训练继续进行，还是来自加入生成图。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>加权补视角的终点可以和两个参照比</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="blue">
+<h4>与相同的稀疏起点比</h4>
+<ul class="explainer-points">
+<li><strong>看继续训练以后有没有改善</strong><span>比较训练前的场景和两轮加权融合后的场景。</span></li>
+<li><strong>四个场景的感知误差都下降</strong><span>这一比较同时改变了训练次数和监督来源。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>与同预算真实图路线比</h4>
+<ul class="explainer-points">
+<li><strong>看用生成图是否比继续用实拍图更好</strong><span>两条路线从同一个起点出发，做相同次数的高斯更新，再比较两轮后的结果。</span></li>
+<li><strong>只有 Truck 的感知误差更低</strong><span>Truck 的像素指标仍低于自身起点。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">两组比较都用留出的真实视角测量，比较对象的区别在于参照点。</p>
+</figure>
+
 还有一个后续问题。前面的固定更新数里，一次生成图采样替换了一次真实图采样。为保留真实监督，我们又让每次更新都使用真实图，再对齐额外计算次数，比较辅助输入用另一张真实图还是加权生成图。室内场景出现三项小幅改善，道路场景在不同指标上表现混合。这个对照同时更新了加权损失的归一化办法，因此用来描述整个方案在这些条件下的表现。
 
 ## 用跨视角证据增加高斯元素

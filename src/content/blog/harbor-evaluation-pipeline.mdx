@@ -34,6 +34,27 @@ Harbor 把一道题、一个 Agent 和一次评分放到同一条运行流程里
 
 在一条有效的失败记录里，验证器应实际完成它要做的检查，并说明哪里没有符合要求。比如评分确实读到了候选，执行后发现输出和要求不符，零分仍然是可用的模型表现。如果日志只停在启动、安装或测试框架故障，就先保留原始记录，再查是否有完整候选和可复现的评分条件。这样，最先发生的故障就决定后续回到哪一步。
 
+<figure class="article-explainer" data-kind="compare">
+  <figcaption><strong>同样显示零分，日志可能支持两种判断</strong></figcaption>
+  <div class="explainer-grid" data-cols="2">
+    <section class="explainer-panel" data-tone="teal">
+      <h4>业务测试完成</h4>
+      <ol class="explainer-flow">
+        <li data-tone="neutral"><strong>验证器读到了候选</strong><span>执行记录说明它用哪些输入测试了程序。</span></li>
+        <li data-tone="teal"><strong>实际输出与预期不符</strong><span>零分有业务证据，可以作为有效未通过采用。</span></li>
+      </ol>
+    </section>
+    <section class="explainer-panel" data-tone="amber">
+      <h4>评分卡在依赖准备</h4>
+      <ol class="explainer-flow">
+        <li data-tone="neutral"><strong>验证器尚未运行用例</strong><span>日志停在安装或启动环节，没有用例结果可查。</span></li>
+        <li data-tone="amber"><strong>业务表现暂未判定</strong><span>若原候选完整且原评分条件可以复现，就补评原件。</span></li>
+      </ol>
+    </section>
+  </div>
+  <p class="explainer-note">本次试次走的是依赖故障这一条。补评完成后，再依据实际用例结果确定成绩。</p>
+</figure>
+
 <WorkflowFigure title="图 1　跟随试次判断下一步，直到得到有效评分" stages={[
   {label:"派发前",nodes:[{title:"目标环境预检",detail:"镜像、Agent 入口和评分条件都要可用。失败就修发生故障的环节。"}, {title:"检查控制结果",detail:"参考解通过，原样工作区未通过。出问题回查起点、参考解或验证器。"}],handoff:"环境和题包具备所需证据，正式交给 Harbor"},
   {label:"解题阶段",nodes:[{title:"已入队和已开始",detail:"继续核对沙箱启动和模型首个完整回复。"}, {title:"候选是否交出",detail:"有完整候选就查评分。候选缺失时先核能否恢复作答。"}],handoff:"有完整候选时，沿同一试次查业务测试报告"},

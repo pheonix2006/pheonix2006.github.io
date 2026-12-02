@@ -28,6 +28,27 @@ GitHub 路线先用 PR 标题、关联问题记录、受影响子目录和测试
 
 涉及多个 PR 时，相关只是组合的起点。工作目标要能连成一个完整变更，选定的起点也必须容纳这些改动的前置条件。项目中的复合候选实现会把组件补丁按顺序放到共同起点上，检查重放出的文件树。Git 树可以复现后，仍有原生工具链、运行依赖和任务验收需要实际检查。各组件原来在各自分支的测试记录，说明的是各自的运行条件。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>组合多个 PR 时，代码能重放和任务能验收要分别检查</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="blue">
+<h4>第一层看代码历史</h4>
+<ul class="explainer-points">
+<li><strong>输入是共同起点和组件补丁</strong><span>按依赖顺序应用改动，找出后续组件需要的前置代码。</span></li>
+<li><strong>证据是重放后的文件树</strong><span>确认组合确实到达计划中的代码状态。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>第二层看任务行为</h4>
+<ul class="explainer-points">
+<li><strong>输入是固定环境与验收条件</strong><span>从共同起点验证需要的工具、依赖和准备过程能正常运行。</span></li>
+<li><strong>证据是合成任务的实测结果</strong><span>用同一环境检查任务要求的新行为和约定保留的已有行为。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">各 PR 的上游测试可以作为线索。合成后的题包需要在自己的起点和环境里再验一次。</p>
+</figure>
+
 ## 怎样把设计交给运行端
 
 任务构建阶段把设计整理成一个 **Harbor 题包**。Agent 可见的是公开任务说明和初始工作区。评分程序检查最终行为，用于验证评分的参考解另行保存。走到这里，负责设计的人、负责运行的人和负责评分的人才有了可以共同检查的东西。 [Harbor 任务格式](https://docs.harborframework.com/tasks/overview)

@@ -69,6 +69,34 @@ README 的示例把“搜索一下 LangGraph 是什么”交给流式接口。�
 
 页面事件面向正在等待的人，本地追踪面向需要定位具体故障的人。它们都传递状态，但粒度不同。比如一条“开始工具调用”只能证明运行走到调用入口。工具参数、执行返回和对下一轮的影响，要沿同一次运行继续看。追踪代码中保存的部分字段是预览值，想重现外部服务的真实响应还需要固定输入与服务版本。
 
+<figure class="article-explainer" data-kind="layers" aria-label="一次调用留下的三种记录">
+<figcaption><strong>一次工具调用留下的三种记录</strong></figcaption>
+<div class="explainer-grid" data-cols="3">
+<section class="explainer-panel" data-tone="blue">
+<h4>浏览器收到的事件</h4>
+<ul class="explainer-points">
+<li><strong>工具正在调用</strong><span>页面可以提前显示正在取资料。</span></li>
+<li><strong>观察已经返回</strong><span>流程推进了一步，原问题还可能需要继续处理。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>模型下一轮的记忆</h4>
+<ul class="explainer-points">
+<li><strong>近期观察</strong><span>直接带上刚执行过的工具结果。</span></li>
+<li><strong>早期摘要</strong><span>带上已做过的尝试和仍待确认的事实。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="amber">
+<h4>开发者回看的轨迹</h4>
+<ul class="explainer-points">
+<li><strong>具体操作与归属</strong><span>定位请求、工具和结果属于哪一次运行。</span></li>
+<li><strong>时序和错误</strong><span>判断耗时出在哪一步，及重试以后发生了什么。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">调查一次工具失败时，先在浏览器确认用户见到了什么，再用轨迹核对实际返回，最后看这个返回怎样进入下一轮。</p>
+</figure>
+
 ## 轨迹怎样变成可以重复的检查
 
 本地追踪的测试先构造一轮受控执行，再读取它写出的文件。需要核对的不只是文件是否存在，还包括模型调用的记录能否找到父级运行、两个不同阶段是否挂在各自正确的位置，以及异常出现后是否仍能找到出错的阶段。用模拟模型固定返回值，可以先排除网络、账号和模型随机性，再单独检查记录行为。真实工具和模型的接入则是另一层，需要在实际配置下观察其返回和延迟。

@@ -20,6 +20,34 @@ Agent 先看到**题面**。题面说明要完成的工作、可以使用的材�
 
 把题面、工作区、环境、参考解和验证器放在一起，就得到一个**题包**。它可以交给 Harbor 这类评测工具。Harbor 负责启动环境、让 Agent 做题，再运行验证器和收集结果。接下来要解决的，就是怎样找到能为这些东西提供依据的素材。 [Harbor 的任务格式](https://docs.harborframework.com/tasks/overview)
 
+<figure class="article-explainer" data-kind="layers">
+<figcaption><strong>同一道题在做题、评分和验题时分别用到什么</strong></figcaption>
+<div class="explainer-grid" data-cols="3">
+<section class="explainer-panel" data-tone="blue">
+<h4>Agent 做题</h4>
+<ul class="explainer-points">
+<li><strong>读题面</strong><span>了解工作目标、可用材料和应交结果。</span></li>
+<li><strong>在初始工作区开工</strong><span>用题包准备好的工具与依赖完成一份作答。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>验证器评分</h4>
+<ul class="explainer-points">
+<li><strong>读取交付物</strong><span>找到题面约定应提交的文件或可运行结果。</span></li>
+<li><strong>运行独立检查</strong><span>根据验收条件判断可观察行为，留下评分结果。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="amber">
+<h4>构建者验题</h4>
+<ul class="explainer-points">
+<li><strong>在同一环境运行参考解</strong><span>产生一份已知应通过的交付物。</span></li>
+<li><strong>用同一个验证器检查</strong><span>确认整份题包能认可符合要求的结果。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">三方沿用同一份题面里的验收定义。参考解留给验题，正式作答从初始工作区出发。</p>
+</figure>
+
 ## 三种取材方式分别解决什么问题
 
 ### GitHub PR 提供已经发生的工程变更

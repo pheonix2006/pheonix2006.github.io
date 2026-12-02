@@ -57,6 +57,34 @@ GeoLife 提供按时间记录的 GPS 经纬度，部分用户还标注了出行�
 | 10 米独立抖动 | 0.42 | 0.67 | 0.66 | 0.69 |
 | 最小 60 秒采样间隔 | 0.43 | 0.43 | 0.65 | 0.65 |
 
+<figure class="article-explainer" data-kind="bars" aria-labelledby="geolife-f1-chart" aria-describedby="geolife-f1-scale">
+  <figcaption id="geolife-f1-chart"><strong>同一批测试用户中，输入变化怎样影响随机森林得分</strong></figcaption>
+  <div class="explainer-bars">
+    <section class="explainer-bar-group" aria-labelledby="geolife-original">
+      <h4 id="geolife-original">原始记录</h4>
+      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.75" aria-label="原训练的宏平均 F1" aria-valuetext="0.75"></meter><strong aria-hidden="true">0.75</strong></div>
+      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.68" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.68"></meter><strong aria-hidden="true">0.68</strong></div>
+      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.75" aria-label="混合训练的宏平均 F1" aria-valuetext="0.75"></meter><strong aria-hidden="true">0.75</strong></div>
+      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.72" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.72"></meter><strong aria-hidden="true">0.72</strong></div>
+    </section>
+    <section class="explainer-bar-group" aria-labelledby="geolife-jitter">
+      <h4 id="geolife-jitter">10 米独立抖动</h4>
+      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.42" aria-label="原训练的宏平均 F1" aria-valuetext="0.42"></meter><strong aria-hidden="true">0.42</strong></div>
+      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.67" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.67"></meter><strong aria-hidden="true">0.67</strong></div>
+      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.66" aria-label="混合训练的宏平均 F1" aria-valuetext="0.66"></meter><strong aria-hidden="true">0.66</strong></div>
+      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.69" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.69"></meter><strong aria-hidden="true">0.69</strong></div>
+    </section>
+    <section class="explainer-bar-group" aria-labelledby="geolife-sparse">
+      <h4 id="geolife-sparse">最小 60 秒采样间隔</h4>
+      <div class="explainer-bar" data-tone="neutral"><span>原训练</span><meter min="0" max="1" value="0.43" aria-label="原训练的宏平均 F1" aria-valuetext="0.43"></meter><strong aria-hidden="true">0.43</strong></div>
+      <div class="explainer-bar" data-tone="blue"><span>仅测试平滑</span><meter min="0" max="1" value="0.43" aria-label="仅测试平滑的宏平均 F1" aria-valuetext="0.43"></meter><strong aria-hidden="true">0.43</strong></div>
+      <div class="explainer-bar" data-tone="teal"><span>混合训练</span><meter min="0" max="1" value="0.65" aria-label="混合训练的宏平均 F1" aria-valuetext="0.65"></meter><strong aria-hidden="true">0.65</strong></div>
+      <div class="explainer-bar" data-tone="amber"><span>混合加平滑</span><meter min="0" max="1" value="0.65" aria-label="混合加平滑的宏平均 F1" aria-valuetext="0.65"></meter><strong aria-hidden="true">0.65</strong></div>
+    </section>
+  </div>
+  <p class="explainer-note" id="geolife-f1-scale">条长对应宏平均 F1，量尺统一为 0 到 1，越高越好。五类出行方式等权。在 60 秒这一组里，短时平滑没有改变坐标，两种训练方式各自打开或关闭平滑，得分都相同。</p>
+</figure>
+
 密集记录叠加独立抖动时，两种补救都挽回了部分损失。组合的点估计更高，与仅测试平滑的配对差值仍有不确定性。原始记录只表示没有叠加模拟误差，它本身仍可能有定位偏差。对这样的记录直接平滑，反而出现了下降。
 
 在最小 60 秒间隔的输入上，主平滑的邻域里只有当前点，开关前后的坐标、特征和预测都完全一样。这一格的回升来自训练方式变化。一个后续对照改用居中的固定点数平滑。在极稀疏的三点窗口里，这会让三个位置都变成同一个平均坐标，把原本可见的位移抹掉。两个结果放在一起，说明先要弄清算子是否改变了观测，以及它到底改变了什么，才能解释模型的成绩。

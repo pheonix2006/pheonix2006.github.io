@@ -33,6 +33,27 @@ flowchart TD
 
 从文本到模型之间还有一层转换。**分词器（tokenizer）** 先按规则把文本变成字、拼音等单位，再把每个单位映射成数字编号。模型按编号查询已有的向量。两个词表即使大小相同，只要把同一个拼音排在不同位置，原本对应的向量也会变。继续训练时沿用基模型的文本表示和编号映射，能保留预训练权重已有的语音对应关系。上游 F5-TTS v1 Base 的公开配置使用拼音表示，词表实现按行分配编号。这是核对输入是否一致的依据。 [上游配置](https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/configs/F5TTS_v1_Base.yaml) · [词表映射](https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/model/utils.py)
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>同一个拼音怎样找到模型中的向量</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="teal">
+<h4>沿用原词表顺序</h4>
+<ol class="explainer-flow">
+<li data-tone="teal"><strong>拼音在原来的行</strong><span>分词器输出基模型识别的编号。</span></li>
+<li data-tone="teal"><strong>取到该编号的向量</strong><span>微调从对应这个拼音的已有向量开始。</span></li>
+</ol>
+</section>
+<section class="explainer-panel" data-tone="amber">
+<h4>词表等长，但调整了顺序</h4>
+<ol class="explainer-flow">
+<li data-tone="amber"><strong>拼音移到另一行</strong><span>分词结果还是这个拼音，输出编号已经变了。</span></li>
+<li data-tone="amber"><strong>取到另一个位置的向量</strong><span>沿用原权重时，这个位置原本对应其它单位。</span></li>
+</ol>
+</section>
+</div>
+<p class="explainer-note">核对时同时看文本如何转成拼音，以及拼音与编号怎样对应。词表大小相同只说明可索引的位置一样多。</p>
+</figure>
+
 这个检查还涉及推理。测试文本从与训练一致的入口处理，所得结果才可以用来比较训练数据或采样参数。否则，先后两次变更的可能是文本本身的表示方式，一张质量图却会把差异都记到模型上。
 
 ## 固定模型，先看采样步数

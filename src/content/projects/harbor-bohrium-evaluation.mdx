@@ -60,4 +60,29 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 训练前后的模型如果各自测了不同的题，直接比较已评得分容易误读。我们会同时记录每组计划覆盖多少题、其中多少已取得有效判定，再把双方共同完成的题放在一起看。逐题对照可以看到哪些工作从未通过变成通过，哪些变化方向相反。接着，回到同一道题的操作记录，观察 Agent 在读材料、调用工具、检查或提交候选等环节的差异。有了这些证据，才适合给后续训练或工具改进提出有针对性的反馈。
 
+<figure class="article-explainer" data-kind="compare">
+  <figcaption><strong>比较两个模型时，哪些题会进入同题对照</strong></figcaption>
+  <div class="explainer-grid" data-cols="3">
+    <section class="explainer-panel" data-tone="blue">
+      <h4>仅模型 A 已评</h4>
+      <ul class="explainer-points">
+        <li><strong>计入 A 的覆盖</strong><span>B 暂无有效成绩，这些题先留在 A 的已评记录里。</span></li>
+      </ul>
+    </section>
+    <section class="explainer-panel" data-tone="teal">
+      <h4>两个模型都已评</h4>
+      <ul class="explainer-points">
+        <li><strong>计入共同题的分母</strong><span>按同一题逐对看成绩。通过和有效的未通过都入对照。</span></li>
+      </ul>
+    </section>
+    <section class="explainer-panel" data-tone="blue">
+      <h4>仅模型 B 已评</h4>
+      <ul class="explainer-points">
+        <li><strong>计入 B 的覆盖</strong><span>A 暂无有效成绩，这些题先留在 B 的已评记录里。</span></li>
+      </ul>
+    </section>
+  </div>
+  <p class="explainer-note">共同题通过率以中间一组为分母。各模型的覆盖还要与各自的计划题单对照。</p>
+</figure>
+
 我参与的环节包括准备运行设置、核环境和依赖、安排试次、检查模型请求和评分终态，以及用原候选补评并复核采用。在项目上，我最看重的是同一道题能一路找到对应的原始产物和实际验收。它让接入验证能回答「远端是否运行了同一套检查」，也让模型比较能回答「分数变化来自哪些真实的作答差异」。 [沿一次试次看预检、补评和入账](/blog/harbor-evaluation-pipeline/)

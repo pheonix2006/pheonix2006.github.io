@@ -34,6 +34,16 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 外层根据实测速率和输入顺序的测试，安排内层检查截短、低精度推理及固定排序。截短控制模型实际读入的文字长度，低精度推理减少部分运算的代价，排序和成批处理用于改善吞吐。按长度安排执行时，还要把预测恢复到原来的样本顺序，否则一个格式合法的结果文件也会让答案和题目错行。在可执行的方案成立以后，Agent 才尝试用可用的训练数据调整部分编码层，并复核是否值得保留。词与字符候选已提前通过预检，可以作为当时有依据的备用方案。
 
+<figure class="article-explainer" data-kind="flow">
+<figcaption><strong>按长度推理，再按原行号交答案</strong></figcaption>
+<ol class="explainer-flow">
+<li data-tone="blue"><strong>收到题目</strong><span>输入按 A → B → C 排列。每对标题都保留原行号。</span></li>
+<li data-tone="amber"><strong>按长度组批</strong><span>处理顺序可以变成 B → C → A。预测仍和各自行号绑定。</span></li>
+<li data-tone="teal"><strong>归位后输出</strong><span>把三个预测放回 A → B → C。评测按输入顺序逐行对照。</span></li>
+</ol>
+<p class="explainer-note">A、B、C 表示三个输入行。行数相同只能验证答了多少题，归位检查才能确认每个答案属于哪一题。</p>
+</figure>
+
 ## 从选出候选到交付模型
 
 这里的**冻结**是把指定预测入口和需要的权重、预处理文件一起保存下来。研究时的临时工作目录里可能已经有各种缓存和中间文件，冻结版本只带走明确登记的预测所需内容。这是一次接口检查。预测输入是什么、输出什么格式、行数与输入如何对应，都要能走通。

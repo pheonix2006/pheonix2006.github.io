@@ -144,6 +144,29 @@ AutoStudy 每处理一个作业，都会建立一个独立的本地工作文件�
 
 第三类是产物和检查记录：草稿、代码、报告、slides、打包文件、渲染结果、测试输出和最后的复查项。任务中断以后，AutoStudy 可以根据这些文件继续，而不是靠聊天记录里模糊的记忆。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>重开作业目录后，怎样判断从哪一步接上</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="teal">
+<h4>来源与已确认的要求仍适用</h4>
+<ol class="explainer-flow">
+<li><strong>找到同一作业的原始材料</strong><span>用保存的调查摘要定位证据。</span></li>
+<li><strong>读草稿、短计划和检查结果</strong><span>看看哪些工作已经完成。</span></li>
+<li><strong>沿用可以复用的工作</strong><span>从未完成的步骤接着做。</span></li>
+</ol>
+</section>
+<section class="explainer-panel" data-tone="amber">
+<h4>公告、附件或交付要求有变化</h4>
+<ol class="explainer-flow">
+<li><strong>核对缺件或新增来源</strong><span>看看新材料会改变哪条要求。</span></li>
+<li><strong>找到受影响的计划和产物</strong><span>需要用户决定的内容再确认。</span></li>
+<li><strong>重做对应的检查</strong><span>已核实且未受影响的部分可以沿用。</span></li>
+</ol>
+</section>
+</div>
+<p class="explainer-note">恢复到可以继续工作的状态后，提交仍需用户确认具体文件和作业。</p>
+</figure>
+
 这个设计也帮助我处理子代理协作。主代理可以把一个阶段的输入写清楚，子代理只读自己需要的材料，完成后再把结果写回本地。这样上下文不会无限膨胀，也不容易把历史过程误当成当前事实。
 
 ## 难点在流程打磨

@@ -26,6 +26,29 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 涉及多张表时还要决定如何关联。假如结果要按设备汇总，而一条设备记录在另一张表里可以匹配多条细节，直接合并后再计数会重复统计。可以先核对关联字段和表的粒度，再决定是对细表预先聚合，还是在最终结果里按实际对象去重。说明表间关系的作用就在这里。它除了帮助模型找到能写进 SQL 的名称，还能让结果回到原来的业务口径。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>同一份设备记录，关联前后每行代表什么</strong></figcaption>
+<div class="explainer-grid" data-cols="2">
+<section class="explainer-panel" data-tone="amber">
+<h4>先关联事件，再直接按结果行计数</h4>
+<ul class="explainer-points">
+<li><strong>设备甲 · 事件 A</strong><span>每行对应一次匹配事件。</span></li>
+<li><strong>设备甲 · 事件 B</strong><span>同一个设备在这里再次出现。</span></li>
+<li><strong>设备乙 · 事件 C</strong><span>结果行数表达的是这些匹配事件。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>按设备计算，每个设备保留一条</h4>
+<ul class="explainer-points">
+<li><strong>设备甲</strong><span>按设备归并其匹配事件。</span></li>
+<li><strong>设备乙</strong><span>按同一规则归并该设备的事件。</span></li>
+<li><strong>按设备汇总</strong><span>此时每行对应一个参与统计的设备。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">图中用示意设备说明行粒度。业务问题问的是设备还是事件，会决定哪种结果适用。</p>
+</figure>
+
 这条链路可以保留已选字段及理由，尤其是容易混用的日期、状态和标识字段。之后如果统计口径存疑，检查者能找到哪一步把业务定义落实到了查询里。
 
 ## 用两类反馈分别检查 SQL 与业务含义

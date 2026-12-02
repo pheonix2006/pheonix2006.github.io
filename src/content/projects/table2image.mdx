@@ -39,6 +39,21 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 开发样例有一张田径比赛记录表，其中名次和城市在不同列，比赛年份也有重复。问题问最近一次第一名出现在哪座城市。先根据名次过滤，接着在候选行里根据时间找最近的一条，然后才沿该行读城市。只读年份会保留不符合名次的行，只查名次会留下多个同样的候选。读到单个城市名以后，还要能回查它属于经前两步筛定的那一行。
 
+<figure class="article-explainer" data-kind="layers">
+<figcaption><strong>找城市需要先把整张表缩到一行</strong></figcaption>
+<table class="explainer-matrix">
+<thead>
+<tr><th scope="col">行的状态</th><th scope="col">① 看名次</th><th scope="col">② 比时间</th><th scope="col">③ 读城市</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">名次不符</th><td>跳过这行</td><td>不比较</td><td>不读取</td></tr>
+<tr><th scope="row">更早的第一名</th><td>保留</td><td>时间较早</td><td>不读取</td></tr>
+<tr data-tone="teal"><th scope="row">最近的第一名</th><td><strong>保留</strong></td><td><strong>选中这行</strong></td><td><strong>读取</strong></td></tr>
+</tbody>
+</table>
+<p class="explainer-note">答案取自高亮行与「城市」列的交点。</p>
+</figure>
+
 对照图像和布局时，这个样例可以分别检查「第一名的单元格画在了哪里」「最近的一条对应哪一行」「回答沿同一行取了哪个城市」。如果城市读对了，仍可以复查模型是否由正确的行得到它。这个样例能给出具体的走查路径。文章这里依据样例和实现说明检查方法，不把某次模型预测写成已验证结果。
 
 | 对照对象 | 能检查什么 | 出错后先回看哪里 |

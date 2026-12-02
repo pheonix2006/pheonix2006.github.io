@@ -37,6 +37,16 @@ AOrchestra 把这些配置延后到发出委派时。图 2 的三张小图分别
 
 系统一开始猜了一组馆藏编号。子智能体查到它们指向另一批作品，编排器下一轮据此排除了这些编号。另一次委派超时了，但已发现其中的蛇像长袖盖住了手。这条发现被保留到下一轮，系统得以把检查的重心转到其他塑像身上。形成初步计数以后，编排器还继续核查其他塑像究竟露出的是手还是类似爪子的部位，最后交出与标准答案相符的计数。这个例子把交接做法具体化了。下一步需要区分已排除的线索、尚需验证的观察和已经核对的证据，才能用好一轮未完成的工作。 [论文附录 C](https://arxiv.org/html/2602.03786v2#A3)
 
+<figure class="article-explainer" data-kind="flow" aria-label="馆藏案例里可以交接的三种证据">
+<figcaption><strong>一轮委派没做完，下一轮还能接手什么</strong></figcaption>
+<ol class="explainer-flow">
+<li data-tone="amber"><strong>排除错误编号</strong><span>查到原先猜测的编号对应其他作品，先缩小检索范围。</span></li>
+<li data-tone="blue"><strong>保留已见到的局部证据</strong><span>一轮执行超时，但已看到蛇像的手被长袖遮住。</span></li>
+<li data-tone="teal"><strong>把未决部位交给下一轮</strong><span>继续核对其余塑像，区分露出的手和类似爪子的部位。</span></li>
+</ol>
+<p class="explainer-note">这里的交接材料同时保留了排除项、已经观察到的内容和下一步要查的对象。</p>
+</figure>
+
 ## 三个评测回答不同问题
 
 GAIA 验证集关注开放资料、多步推理和必要的多模态理解。Terminal-Bench 2.0 检查 Agent 能否在隔离的命令行环境里完成工作。SWE-Bench-Verified 则要求在给定代码库里交付改动，由测试判断有没有解决目标问题。前者可以对照答案，后两项主要看环境里实际留下的状态或补丁。论文使用 GAIA 验证集，并抽取后两个基准的部分题目，结果以论文采用的题集为范围。 [论文实验设置与附录 A](https://arxiv.org/html/2602.03786v2#S4.SS1)

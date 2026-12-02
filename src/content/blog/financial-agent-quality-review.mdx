@@ -48,6 +48,29 @@ import WorkflowFigure from "../../components/WorkflowFigure.astro";
 
 评分规则还需要处理同一个错误传到多个结果的情况。一份评分说明里讨论过这样的传递。用于现金变动分析的存货金额选错了口径。如果存货偏差传到了后续现金分析，其余分析逻辑仍正确，可以把这一处错误记在存货口径项。若现金分析另外漏解释了应收或应付的变动，那才是独立缺项。这样做既能看到错误的影响范围，也能避免同一偏差占掉几项原本想分别测量的能力。
 
+<figure class="article-explainer" data-kind="compare">
+  <figcaption><strong>两处异常是不是同一个原因</strong></figcaption>
+  <div class="explainer-grid" data-cols="2">
+    <section class="explainer-panel" data-tone="blue">
+      <h4>同一偏差沿公式传递</h4>
+      <ol class="explainer-flow">
+        <li data-tone="amber"><strong>存货金额取错口径</strong><span>计算一开始引用的金额不符合题面定义。</span></li>
+        <li data-tone="blue"><strong>现金分析引用该金额</strong><span>计算逻辑正确，输出随着这一个输入偏离。</span></li>
+        <li data-tone="teal"><strong>判在存货口径项</strong><span>一并记下受影响的输出位置。</span></li>
+      </ol>
+    </section>
+    <section class="explainer-panel" data-tone="amber">
+      <h4>交付说明另外漏了一项</h4>
+      <ol class="explainer-flow">
+        <li data-tone="blue"><strong>修正存货金额后回读说明</strong><span>重新看结果是否解释了每项所需的现金来源。</span></li>
+        <li data-tone="amber"><strong>应付变动仍未解释</strong><span>这项遗漏修正存货时仍然存在。</span></li>
+        <li data-tone="teal"><strong>另判分析完整性</strong><span>根据题面核对缺少的独立说明。</span></li>
+      </ol>
+    </section>
+  </div>
+  <p class="explainer-note">复核时逐项追来源。修好一处输入后仍独立存在的缺项，需要自己的判定依据。</p>
+</figure>
+
 修改权重之前，还要确认旧规则下的问题究竟是某项重要性设置不合适，还是几项检查实际上在测同一件事。改变重要性时，写清依据哪条业务要求。合并重叠判定时，写清修订后会保留哪种证据。如果要看改动影响，就让同一批已保存的候选分别套用新旧规则，比较发生变化的评分项和通过条件。历史产物附带的是当时口径下的成绩，只有这样的对照才能说明新口径改变了什么。
 
 <WorkflowFigure title="图 2　三个常见修订动作，各自要固定什么" stages={[

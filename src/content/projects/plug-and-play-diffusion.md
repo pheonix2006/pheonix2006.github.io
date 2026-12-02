@@ -36,6 +36,34 @@ flowchart TD
 
 这里有三个可分别控制的选择。要借用哪一层、要借用空间特征还是注意力，以及干预持续多少步。前两个决定每次从原图带入什么，最后一个决定这些信息会影响生成多久。后面的实验按这三个选择展开。
 
+<figure class="article-explainer" data-kind="compare">
+<figcaption><strong>三组实验各改变哪个条件</strong></figcaption>
+<div class="explainer-grid" data-cols="3">
+<section class="explainer-panel" data-tone="blue">
+<h4>层的位置</h4>
+<ul class="explainer-points">
+<li><strong>固定去噪时刻</strong><span>查看同一输入在不同解码层的特征。</span></li>
+<li><strong>看结构是否可辨</strong><span>用共同的颜色投影比较主体、边缘和背景。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="teal">
+<h4>注入的内容</h4>
+<ul class="explainer-points">
+<li><strong>固定跳投照片和目标提示</strong><span>对照空间特征、自注意力和二者组合。</span></li>
+<li><strong>同时看姿势与外观</strong><span>画面既要保留跳投动作，也要呈现机器人外观。</span></li>
+</ul>
+</section>
+<section class="explainer-panel" data-tone="amber">
+<h4>注入的时长</h4>
+<ul class="explainer-points">
+<li><strong>在同一个目标内比较</strong><span>用同一只苹果起步，调节两类参考信息介入多久。</span></li>
+<li><strong>看轮廓能否改变</strong><span>分别检查平面、直角或尖顶是否形成。</span></li>
+</ul>
+</section>
+</div>
+<p class="explainer-note">第一组观察模型内部，后两组看实际生成结果。时长对照同时调整两类注入，得到的是它们的综合效果。</p>
+</figure>
+
 ## 第一组实验找出结构最容易读出来的层
 
 一张特征图的每个位置有许多通道，人眼没法直接看。我们用**主成分分析（PCA）**把这些通道压成三个方向，分别映射为红、绿、蓝。动物组中，同一层的不同图像一起拟合投影，再用这个共同投影显示各自的结果。这样相似颜色才表示两幅图在那组特征方向上接近。逐张单独拟合时，即使两处看起来同色，颜色背后的特征方向也可能不同。

@@ -1,0 +1,16 @@
+---
+interface Props {
+  date?: string;
+}
+
+const { date } = Astro.props;
+const parts = date?.split('-').length ?? 0;
+const label = date && new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: parts >= 2 ? 'long' : undefined,
+  day: parts === 3 ? 'numeric' : undefined,
+  timeZone: 'UTC',
+}).format(new Date(date));
+---
+
+{date && label ? <span>最近参与 <time datetime={date}>{label}</time></span> : <span>参与时间待补</span>}

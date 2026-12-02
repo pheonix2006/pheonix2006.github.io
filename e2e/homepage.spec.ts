@@ -27,8 +27,8 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByRole('heading', { name: 'MindForge' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '深度赋智（DeepWisdom / Atoms）' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cummins China' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'AEvo 研究与 Pi-AEvo 课程项目' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'IoV 智能数据分析引擎' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pi-AEvo 分类研究智能体' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'ClawEval 与 OpenClaw' })).toBeVisible();
     await expect(page.getByText(/LangGraph/).first()).toBeVisible();
     await expect(page.getByText(/Text2SQL/).first()).toBeVisible();
   });
@@ -77,8 +77,8 @@ test.describe('Dante shell migration', () => {
     await page.goto('/projects');
 
     await expect(page.getByRole('heading', { name: /^(Projects|项目)$/i, level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'RAG 检索增强系统与评测框架' }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'AI Agent 服务框架' }).first()).toBeVisible();
+    await expect(page.locator('.preview-list a[href="/projects/claweval-openclaw"]').first()).toBeVisible();
+    await expect(page.locator('.preview-list a[href="/projects/cowork-harbor-eval"]').first()).toBeVisible();
     await expect(page.getByText('Example Project')).toHaveCount(0);
   });
 
@@ -100,48 +100,61 @@ test.describe('Dante shell migration', () => {
     }
   });
 
-  test('project detail preserves existing long-form content and repo link', async ({ page }) => {
-    await page.goto('/projects/dify-rag-system');
-
-    await expect(page.getByRole('heading', { name: 'RAG 检索增强系统与评测框架' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '系统架构' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '检索层：混合向量检索引擎' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /GitHub 仓库|Visit Project|source|源码|GitHub Repo|查看源码/i }).first()).toHaveAttribute(
-      'href',
-      /github\.com\/pheonix2006\/milvus_test/
+  test('project lists use the last participation date rather than the article date', async ({ page }) => {
+    const readDates = (selector: string) => page.locator(selector).evaluateAll((nodes) =>
+      nodes.map((node) => [
+        node.querySelector('h2 a, h3 a')?.getAttribute('href') ?? '',
+        node.querySelector('time')?.getAttribute('datetime') ?? '',
+      ] as const)
     );
+    const datesInOrder = (entries: Array<readonly [string, string]>) =>
+      entries.slice(1).every(([, date], index) => entries[index][1].localeCompare(date) >= 0);
+
+    await page.goto('/projects');
+    const projects = await readDates('.preview-list article');
+    expect(projects.length).toBeGreaterThan(0);
+    expect(datesInOrder(projects)).toBe(true);
+    const datesByProject = new Map(projects);
+    expect(datesByProject.get('/projects/autowork')).toBe('2026-07-02');
+    expect(datesByProject.get('/projects/auto-study-canvas-skills')).toBe('2026-10');
+    expect(projects.every(([, date]) => date > '2026-06-17')).toBe(true);
+
+    await page.goto('/');
+    const homepage = await readDates('section[aria-labelledby="selected-projects"] article');
+    expect(homepage.length).toBeGreaterThan(0);
+    expect(datesInOrder(homepage)).toBe(true);
+    for (const [href, date] of homepage) {
+      expect(date, href).toBe(datesByProject.get(href));
+    }
   });
 
-  test('projects include the You in Parallel Universes case study', async ({ page }) => {
-    await page.goto('/projects');
+  test('a recent project has its article, source and working section navigation', async ({ page }) => {
+    await page.goto('/projects/claweval-openclaw');
 
-    await expect(page.getByRole('link', { name: /You in Parallel Universes/ }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ClawEval/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'GitHub 仓库' })).toHaveAttribute('href', /github\.com\/pheonix2006\/claw-eval/);
+    await page.getByText('项目目录', { exact: true }).click();
+    const sections = page.getByRole('navigation', { name: '项目目录' }).getByRole('link');
+    expect(await sections.count()).toBeGreaterThan(1);
+    const firstHeading = await sections.first().innerText();
+    await sections.first().click();
+    await expect(page.getByRole('heading', { name: firstHeading, exact: true })).toBeInViewport();
+  });
 
-    await page.goto('/projects/you-in-parallel-universes');
-
-    await expect(page.getByRole('heading', { name: /You in Parallel Universes/ })).toBeVisible();
-    await expect(page.getByText(/UCUG1505 Art final project/).first()).toBeVisible();
-    await expect(page.getByText(/LangGraph/).first()).toBeVisible();
-    await expect(page.getByText(/SSE/).first()).toBeVisible();
-    await expect(page.locator('.prose-content').getByText(/节点级输入输出|trace|可观测/).first()).toBeVisible();
-    await expect(page.getByText(/形成一个可以站在装置前直接参与的闭环/)).toHaveCount(0);
-    await expect(page.getByText(/课程要求里还有一个很重要的限制/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'GitHub 仓库' })).toHaveAttribute('href', /github\.com\/pheonix2006\/You-in-parallel-universes/);
-    await expect(page.getByRole('link', { name: '观看 Demo' })).toHaveAttribute('href', /bilibili\.com/);
-    const poster = page.getByRole('img', { name: /You in Parallel Universes/ }).first();
-    await expect(poster).toBeVisible();
-    const posterRatio = await poster.evaluate((img) => {
-      const rect = img.getBoundingClientRect();
-      return rect.height / rect.width;
-    });
-    expect(posterRatio).toBeGreaterThan(0.9);
-
-    const introHeadingGap = await page.getByRole('heading', { name: '项目是什么' }).evaluate((heading) => {
-      const rect = heading.getBoundingClientRect();
-      const next = heading.nextElementSibling?.getBoundingClientRect();
-      return next ? next.top - rect.bottom : 0;
-    });
-    expect(introHeadingGap).toBeGreaterThan(14);
+  test('older and undated projects have no homepage card, listing entry or detail route', async ({ page, request }) => {
+    const excluded = [
+      'magicpose', 'you-in-parallel-universes', 'dify-rag-system', 'ai-agent-framework',
+      'table2image', 'iov-text2sql', 'coding-synthesis',
+    ];
+    for (const index of ['/', '/projects/']) {
+      await page.goto(index);
+      for (const slug of excluded) {
+        await expect(page.locator(`a[href="/projects/${slug}"], a[href="/projects/${slug}/"]`)).toHaveCount(0);
+      }
+    }
+    for (const slug of excluded) {
+      expect((await request.get(`/projects/${slug}/`)).status(), slug).toBe(404);
+    }
   });
 
   test('blog detail preserves the real AORCHESTRA article', async ({ page }) => {

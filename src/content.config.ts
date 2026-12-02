@@ -29,6 +29,10 @@ const projects = defineCollection({
 			description: z.string(),
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
+			lastParticipated: z.union([
+				z.iso.date(),
+				z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
+			]).optional(),
 			heroImage: z.optional(image()),
 			url: z.string().url().optional(),
 			urlLabel: z.string().optional(),

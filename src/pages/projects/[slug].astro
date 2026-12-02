@@ -4,10 +4,11 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import siteConfig from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { isVisibleProject, sortByPubDateDesc } from '../../lib/content';
+import ProjectParticipationDate from '../../components/ProjectParticipationDate.astro';
+import { isVisibleProject } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).filter(isVisibleProject).sort(sortByPubDateDesc);
+  const projects = (await getCollection('projects')).filter(isVisibleProject);
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -21,7 +22,7 @@ interface Props {
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const sections = headings.filter(({ depth }) => depth === 2);
-const { title, description, pubDate, updatedDate, heroImage, tags, repo, url, urlLabel } = project.data;
+const { title, description, lastParticipated, updatedDate, heroImage, tags, repo, url, urlLabel } = project.data;
 ---
 
 <BaseLayout title={`${title} - ${siteConfig.title}`} description={description} image={heroImage} pageType="article" class="narrow">
@@ -30,8 +31,8 @@ const { title, description, pubDate, updatedDate, heroImage, tags, repo, url, ur
 
     <header class="article-header">
       <div class="article-meta">
-        <FormattedDate date={pubDate} />
-        {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
+        <ProjectParticipationDate date={lastParticipated} />
+        {updatedDate && <span>文章更新于 <FormattedDate date={updatedDate} /></span>}
       </div>
       <h1 class="article-title">{title}</h1>
       <p class="article-description">{description}</p>

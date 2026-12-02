@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import siteConfig from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { isVisibleProject, sortByPubDateDesc } from '../../lib/content';
+import { isVisibleProject, sortByParticipationDesc } from '../../lib/content';
 
-const projects = (await getCollection('projects')).filter(isVisibleProject).sort(sortByPubDateDesc);
+const projects = (await getCollection('projects')).filter(isVisibleProject).sort((a, b) =>
+  sortByParticipationDesc(a.data.lastParticipated, b.data.lastParticipated) || a.id.localeCompare(b.id)
+);
 ---
 
 <BaseLayout title={`Projects - ${siteConfig.title}`} description="完整项目长文、源码链接与技术实践记录。">
@@ -15,7 +17,7 @@ const projects = (await getCollection('projects')).filter(isVisibleProject).sort
       <span>{projects.length} projects</span>
     </div>
     <h1 class="page-title">Projects</h1>
-    <p class="page-description">从项目背景和我的工作讲起，展开实现流程、实验结果与技术取舍。</p>
+    <p class="page-description">收录我在 2026 年 6 月 17 日之后参与的项目，按最近参与时间排列。</p>
   </header>
 
   <div class="preview-list">

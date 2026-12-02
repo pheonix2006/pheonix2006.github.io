@@ -1,6 +1,19 @@
 ---
+import { getCollection } from 'astro:content';
+import ProjectParticipationDate from '../components/ProjectParticipationDate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import siteConfig from '../data/site-config';
+import { isVisibleProject, sortByParticipationDesc } from '../lib/content';
+
+const projectDates = new Map(
+  (await getCollection('projects')).filter(isVisibleProject).map((project) => [
+    `/projects/${project.id}`, project.data.lastParticipated,
+  ])
+);
+const resumeProjects = siteConfig.resumeProjects
+  .filter((project) => projectDates.has(project.href))
+  .map((project) => ({ ...project, lastParticipated: projectDates.get(project.href) }))
+  .sort((a, b) => sortByParticipationDesc(a.lastParticipated, b.lastParticipated) || a.href.localeCompare(b.href));
 ---
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
@@ -110,7 +123,7 @@ import siteConfig from '../data/site-config';
           </div>
           <div class="resume-list">
             {
-              siteConfig.resumeProjects.map((project) => (
+              resumeProjects.map((project) => (
                 <article class="resume-item">
                   <div class="resume-item-main">
                     <h3>
@@ -132,7 +145,7 @@ import siteConfig from '../data/site-config';
                     </ul>
                   </div>
                   <div class="resume-item-meta">
-                    <span>{project.period}</span>
+                    <ProjectParticipationDate date={project.lastParticipated} />
                   </div>
                 </article>
               ))

@@ -211,6 +211,20 @@ test.describe('Dante shell migration', () => {
     expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
+  test('homepage and about link to the public DeepWisdom internship certificate', async ({ page, request }) => {
+    const certificatePath = '/files/certificates/deepwisdom-shenzhen-internship-certificate-2026-redacted.pdf';
+    for (const url of ['/', '/about/']) {
+      await page.goto(url);
+      const link = page.getByRole('link', { name: /实习证明（公开版）/ });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', certificatePath);
+      await expect(page.getByText('2026.05.27 – 2026.08.25')).toBeVisible();
+    }
+    const response = await request.get(certificatePath);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+  });
+
   test('blog detail preserves the real AORCHESTRA article', async ({ page }) => {
     await page.goto('/blog/aorchestra');
 

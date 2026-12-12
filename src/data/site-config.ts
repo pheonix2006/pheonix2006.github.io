@@ -94,13 +94,18 @@ export const siteConfig = {
     {
       company: '深度赋智（DeepWisdom）',
       role: 'Research Engineer Intern',
-      period: '2026.05 - 2026.09',
+      period: '2026.05.27 – 2026.08.25',
       location: '深圳',
       bullets: [
         '参与多步任务智能体的监督微调和强化学习。回看作答中最早出错的工具调用和它对后续步骤的影响，据此整理训练轨迹、改进任务。',
         '评估智能体的办公协作能力，结合操作记录、工作区最终状态和交付物，判断它是否完成用户委托。',
       ],
-      proofs: [] satisfies ProofLink[],
+      proofs: [
+        {
+          label: '实习证明（公开版）',
+          href: '/files/certificates/deepwisdom-shenzhen-internship-certificate-2026-redacted.pdf',
+        },
+      ] satisfies ProofLink[],
       projects: [] satisfies ProofLink[],
     },
     {

@@ -100,17 +100,20 @@ test.describe('Dante shell migration', () => {
     }
   });
 
-  test('both project lists group the same entries in last-participation order', async ({ page }) => {
+  test('both project lists group recent and earlier entries in last-participation order', async ({ page }) => {
     const expected = [
       { title: '实习项目', entries: [
         ['harbor-bohrium-evaluation', '2026-12-02'], ['eda-task-review', '2026-11-27'], ['cowork-harbor-eval', '2026-11-05'],
         ['terminal-world', '2026-09-22'], ['claweval-openclaw', '2026-08-25'], ['autowork', '2026-07-02'],
+        ['dify-rag-system', '2026-01-30'], ['iov-text2sql', '2026'],
       ] },
       { title: '课内项目', entries: [
         ['geolife-robustness', '2026-12-02'], ['pi-aevo', '2026-11-27'], ['sparse-view-reconstruction', '2026-11-25'],
+        ['you-in-parallel-universes', '2026-05-16'], ['student-outcome-prediction', '2026-05-06'], ['plug-and-play-diffusion', '2025-12-13'],
       ] },
       { title: '个人与开源项目', entries: [
         ['auto-study-canvas-skills', '2026-10'], ['project-collaboration-kit', '2026-07-22'],
+        ['ai-link-net', '2026-04-16'], ['verbal-duel', '2026-02-27'], ['openalita', '2025-07-09'],
       ] },
     ];
     for (const url of ['/', '/projects/']) {
@@ -152,8 +155,8 @@ test.describe('Dante shell migration', () => {
 
   test('projects outside the public selection have no card, listing entry or detail route', async ({ page, request }) => {
     const excluded = [
-      'magicpose', 'you-in-parallel-universes', 'dify-rag-system', 'ai-agent-framework',
-      'table2image', 'iov-text2sql', 'coding-synthesis', 'mindforge-research-site',
+      'example-project', 'magicpose', 'ai-agent-framework', 'table2image',
+      'coding-synthesis', 'mindforge-research-site',
     ];
     for (const index of ['/', '/projects/']) {
       await page.goto(index);
@@ -170,6 +173,29 @@ test.describe('Dante shell migration', () => {
     for (const slug of excluded) {
       expect(sitemapText).not.toContain(`/projects/${slug}`);
     }
+  });
+
+  test('homepage and about offer the same resume PDF for viewing and downloading', async ({ page, request }) => {
+    const pdfPath = '/files/resume/xingjian-li-resume-zh.pdf';
+    for (const url of ['/', '/about/']) {
+      await page.goto(url);
+      const links = page.getByRole('group', { name: '个人简历' });
+      await expect(links.getByRole('link', { name: '查看简历（PDF）' })).toHaveAttribute('href', pdfPath);
+      const downloadLink = links.getByRole('link', { name: '下载简历' });
+      await expect(downloadLink).toHaveAttribute('href', pdfPath);
+      await expect(downloadLink).toHaveAttribute('download', '李行健-个人简历.pdf');
+    }
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: '下载简历' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('李行健-个人简历.pdf');
+    expect(await download.failure()).toBeNull();
+
+    const response = await request.get(pdfPath);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+    expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
   test('blog detail preserves the real AORCHESTRA article', async ({ page }) => {

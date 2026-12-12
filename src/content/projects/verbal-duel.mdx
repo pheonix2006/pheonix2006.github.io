@@ -1,0 +1,50 @@
+---
+title: 'Verbal Duel：有目标的英语口语演练'
+description: '选一张场景卡，和 AI 扮演的对话者用英语交谈，再回看录音、文字和简短提示。'
+pubDate: '2026-12-02'
+lastParticipated: '2026-02-27'
+tags: ['英语口语', '语音交互', '场景练习']
+repo: 'https://github.com/pheonix2006/verbal-duel'
+---
+
+import WorkflowFigure from '../../components/WorkflowFigure.astro';
+
+Verbal Duel 是一个在浏览器里做英语口语演练的项目。用户先选一个想练的情境，拿到自己的角色、对话目标和可以参考的词汇。进入练习后，对方由 AI 扮演，用户按住按钮说话、松开发送，再听对方用英语回应。一次练习留下可以回看的对话，用户能检查自己怎么表达、对方如何回应，并找出下一次想重新说的地方。 [项目说明](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/README.md)
+
+## 从练习大厅进入一场对话
+
+在练习大厅里，用户可以选择难度和类型，例如中级日常对话，也可以输入自己想练的场合。点击「开始抽卡」后，应用根据这些条件生成一张场景卡。卡片交代双方身份、当前情境和主要目标，让用户在打开麦克风之前知道该说些什么。公开浏览器测试曾生成一场咖啡店里的意见交流。用户扮演常客，练习用英语提出观点、解释理由，也要听懂对方的立场。 [练习大厅实现](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/static/js/lobby.js#L60-L149) · [浏览器测试记录](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/test_e2e_screenshots/test_report.json#L1-L54)
+
+看过卡片以后，用户可以重抽、留到下次练，或者直接开始。生成卡片本身只把草案交给浏览器。「保存到场景库」会把它留下，如果卡片还没保存，点击「开始练习」会先尝试保存。切到练习页时，页面用当前标签页的临时存储带过去同一张卡，因此简报仍能显示原先选中的角色和目标。后台处理语音时，再按场景编号找到已保存的设定，让 AI 的语气、角色和回应围绕同一个情境。 [场景保存与对话入口](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/src/voice_chat/api/scenario.py)
+
+<WorkflowFigure title="一轮练习如何从场景卡走到复听" stages={[
+  { label: '选题', nodes: [
+    { title: '选难度和场合', detail: '生成带有角色、目标和词汇的卡片，可以重抽，也可以使用已有场景。' }
+  ], handoff: '选中的场景进入练习页，并作为 AI 扮演角色的依据' },
+  { label: '交谈', nodes: [
+    { title: '说完一轮再发送', detail: '浏览器录下本轮音频，服务转换格式后交给模型，页面显示文字和可播放的回复。' }
+  ], handoff: '同一场对话逐轮留下文字，已保存的音频可以再次播放' },
+  { label: '回看', nodes: [
+    { title: '对照原话和回应', detail: '从历史记录找回这一轮，结合简短提示决定下一次怎么表达。' }
+  ] }
+]} />
+
+## 一句语音怎么变成下一轮
+
+浏览器录音和模型接口采用的文件格式不同，服务先把本轮录音转成模型能读的格式。模型收到的是音频和会话上下文，在场景模式下还会拿到角色设定。服务另行尝试把用户原话转成文字，所以即使转录暂时取不到结果，仍可以用原音频请求回复。页面拿不到转录时会显示一条语音消息的占位。 [音频处理](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/src/voice_chat/services/audio.py) · [语音和转录的处理顺序](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/src/voice_chat/services/chat.py#L275-L366)
+
+模型会分批返回语音和文字，后端收齐后组合成这一轮的回应。网页按消息显示文字，用户可以点播放重听，也可以继续按住按钮说下一句。分轮录音让用户自己决定什么时候说完，回看时也容易对应某句话的回复。每轮需要等待服务处理再听到回应，因此体验更接近有来有回的口语演练。 [页面的录音发送与回应显示](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/static/js/app.js#L2414-L2466)
+
+## 自由聊天和场景练习，各自练什么
+
+自由对话让用户自己决定话题，也可以直接写下希望 AI 怎么回应。场景练习先给出角色和任务，例如在讨论中解释一个理由，或者向对方追问一项细节。同样说几轮英语，有了具体目标以后，复听时就可以问自己，刚才有没有说明立场，对方追问时有没有回答到点上。 [使用指南](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/docs/user-guide.md)
+
+场景对话还把回复和练习提示分开。AI 继续按角色说话，另一段逻辑从语音、转录和场景目标提取简短的表达或进度提示。这些判断用到语句匹配和简化的音频统计，适合当作回听线索。用户可以把提示和原话放在一起，判断下一次值得调整什么。浏览器历史记录支持找回过去的会话和已保存的音频。页面也能导出对话记录，方便在别处回看。 [练习提示的计算](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/src/voice_chat/services/shadow_evaluator.py#L779-L908) · [对话记录与导出](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/src/voice_chat/api/chat.py)
+
+## 已验证的体验
+
+公开浏览器记录覆盖了从打开大厅、生成场景到跳入练习页，验证了选中的卡片在跳转后仍能显示。仓库还有用例分别检查场景草案与保存、音频转换和多会话历史。重构前的测试基线记录了部分浏览器、音频接口及集成测试失败。对照这些材料，可以把已演示的场景交接、实现中的语音与提示功能和仍需验证的整体体验分开理解。 [浏览器测试记录](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/test_e2e_screenshots/test_report.json) · [重构前测试基线](https://github.com/pheonix2006/verbal-duel/blob/2c6246d2fd4a8757d98083c404c8ec7612d5ee6c/docs/test-baseline.md)
+
+## 我参与的部分
+
+我实现了场景卡的按需保存，让用户可以先看卡片再决定是否保留，也修过练习简报与提示词预览之间的同步。后续我把代码按接口、会话和音频服务拆开，并调整历史读取及其测试。这几项工作处理的是同一场练习的交接，选中的场景应当跟着用户进入对话，每一轮结果也应该能从对应的历史里找回来。 [场景保存提交](https://github.com/pheonix2006/verbal-duel/commit/db6eb577aa0e7ebb575771044f920d398a4076c8) · [对话历史重构](https://github.com/pheonix2006/verbal-duel/commit/0c51f71a873837b5d33f45c48283e31e10e7797a)

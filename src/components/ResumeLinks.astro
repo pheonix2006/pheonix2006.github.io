@@ -1,0 +1,10 @@
+---
+import siteConfig from '../data/site-config';
+
+const { href, filename } = siteConfig.resume;
+---
+
+<div class="actions" role="group" aria-label="个人简历">
+  <a class="button primary" href={href}>查看简历（PDF）</a>
+  <a class="button" href={href} download={filename}>下载简历</a>
+</div>

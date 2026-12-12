@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectParticipationDate from '../components/ProjectParticipationDate.astro';
+import ResumeLinks from '../components/ResumeLinks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import siteConfig from '../data/site-config';
 import { getResumeProject, groupVisibleProjects } from '../lib/content';
@@ -37,6 +38,7 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
         <li><a href={siteConfig.contact.github} target="_blank" rel="noopener noreferrer">github.com/pheonix2006</a></li>
         <li>{siteConfig.contact.location}</li>
       </ul>
+      <ResumeLinks />
     </header>
 
     <div class="resume-layout">

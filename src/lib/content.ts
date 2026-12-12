@@ -1,14 +1,11 @@
 import type { CollectionEntry } from 'astro:content';
 import { projectCategoryLabels, siteConfig } from '../data/site-config';
 
-const projectParticipationCutoff = '2026-06-17';
 const hiddenBlogIds = new Set(['first-post', 'second-post', 'third-post', 'markdown-style-guide', 'using-mdx']);
 const resumeProjectsByHref = new Map(siteConfig.resumeProjects.map((project) => [project.href, project]));
 
 export function isVisibleProject(project: CollectionEntry<'projects'>) {
-  const { lastParticipated } = project.data;
-  // ISO year and month prefixes precede a cutoff inside the same period.
-  return project.id !== 'example-project' && lastParticipated !== undefined && lastParticipated > projectParticipationCutoff;
+  return project.id !== 'example-project';
 }
 
 export function isVisiblePost(post: CollectionEntry<'blog'>) {

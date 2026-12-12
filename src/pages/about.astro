@@ -4,151 +4,77 @@ import ResumeLinks from '../components/ResumeLinks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title={`About - ${siteConfig.title}`} description="李行健的教育背景、实习经历和技术方向。">
+<BaseLayout title={`关于我 - ${siteConfig.title}`} description="李行健的实习经历、教育背景和技术方向。">
   <article class="prose-content">
     <header class="article-header">
-      <div class="eyebrow">
-        <span>About</span>
-        <span>{siteConfig.profile.handle}</span>
-      </div>
       <h1 class="page-title">{siteConfig.profile.name} / {siteConfig.profile.englishName}</h1>
-      <p class="page-description">
-        {siteConfig.hero.text}
-      </p>
+      <p class="page-description">{siteConfig.hero.text}</p>
       <ResumeLinks />
     </header>
 
-    <h2>Education</h2>
-    {
-      siteConfig.education.map((item) => (
-        <section>
-          <h3>{item.school}</h3>
-          <p>
-            {[item.degree, item.period, item.location].filter(Boolean).join(' · ')}
+    <h2 id="experience">实习经历</h2>
+    {siteConfig.experience.map((item) => (
+      <section>
+        <h3>{item.company}</h3>
+        <p>{[item.role, item.period, item.location].filter(Boolean).join(' · ')}</p>
+        <ul>
+          {item.bullets.map((bullet) => <li>{bullet}</li>)}
+        </ul>
+        {item.projects.length > 0 && (
+          <p class="resume-proof-links" aria-label={`${item.company} 相关项目`}>
+            {item.projects.map((project) => <a href={project.href}>{project.label}</a>)}
           </p>
-          <ul>
-            {item.details.map((detail) => (
-              <li>{detail}</li>
+        )}
+        {item.proofs.length > 0 && (
+          <p class="resume-proof-links" aria-label={`${item.company} 实习证明`}>
+            {item.proofs.map((proof) => (
+              <a href={proof.href} target="_blank" rel="noopener noreferrer">{proof.label}</a>
             ))}
-          </ul>
-          {
-            item.proofs.length > 0 && (
-              <>
-                <p class="proof-link-inline">
-                  记录：
-                  {item.proofs.map((proof, index) => (
-                    <>
-                      {index > 0 && ' / '}
-                      <a href={proof.href} target="_blank" rel="noopener noreferrer">{proof.label}</a>
-                    </>
-                  ))}
-                </p>
-                <div class="proof-screenshot-grid" aria-label={`${item.school} 证明截图`}>
-                  {item.proofs.map((proof) => (
-                    <figure>
-                      <a href={proof.href} target="_blank" rel="noopener noreferrer">
-                        <img src={proof.href} alt={proof.label} loading="lazy" />
-                      </a>
-                      <figcaption>{proof.label}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </>
-            )
-          }
-        </section>
-      ))
-    }
-
-    <h2>Experience</h2>
-    {
-      siteConfig.experience.map((item) => (
-        <section>
-          <h3>
-            {item.company} - {item.role}
-          </h3>
-          <p>
-            {[item.period, item.location].filter(Boolean).join(' · ')}
           </p>
-          <ul>
-            {item.bullets.map((bullet) => (
-              <li>{bullet}</li>
+        )}
+      </section>
+    ))}
+
+    <h2 id="education">教育经历</h2>
+    {siteConfig.education.map((item) => (
+      <section>
+        <h3>{item.school}</h3>
+        <p>{[item.degree, item.period, item.location].filter(Boolean).join(' · ')}</p>
+        <ul>
+          {item.details.map((detail) => <li>{detail}</li>)}
+        </ul>
+        {item.proofs.length > 0 && (
+          <p class="resume-proof-links" aria-label={`${item.school} 证明`}>
+            {item.proofs.map((proof) => (
+              <a href={proof.href} target="_blank" rel="noopener noreferrer">{proof.label}</a>
             ))}
-          </ul>
-          {
-            item.proofs.length > 0 && (
-              <p class="proof-link-inline">
-                证明：
-                {item.proofs.map((proof, index) => (
-                  <>
-                    {index > 0 && ' / '}
-                    <a href={proof.href} target="_blank" rel="noopener noreferrer">{proof.label}</a>
-                  </>
-                ))}
-              </p>
-            )
-          }
-        </section>
-      ))
-    }
+          </p>
+        )}
+      </section>
+    ))}
 
-    <h2>Technical Focus</h2>
-    {
-      siteConfig.skillGroups.map((group) => (
-        <section>
-          <h3>{group.title}</h3>
-          <ul>
-            {group.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
-
-    <h2>AI Tooling Investment</h2>
-    <p>
-      我把 AI 工具订阅当作工程环境的一部分持续记录和复盘，重点关注它们是否能稳定提升代码理解、自动化验证、文档沉淀和复杂项目推进效率。
-    </p>
-    <ul class="tooling-prose-list">
-      {
-        siteConfig.aiToolingInvestments.map((tool) => (
-          <li>
-            <strong>{tool.name}</strong>：{tool.cost}。{tool.summary}
-            <span class="proof-link-inline">
-              {' '}截图：
-              {tool.screenshots.map((screenshot, index) => (
-                <>
-                  {index > 0 && ' / '}
-                  <a href={screenshot.href} target="_blank" rel="noopener noreferrer">{screenshot.label}</a>
-                </>
-              ))}
-            </span>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="tooling-screenshot-grid" aria-label="AI 工具订阅截图记录">
-      {
-        siteConfig.aiToolingInvestments.map((tool) => (
-          <figure>
-            <a href={tool.screenshots[0].href} target="_blank" rel="noopener noreferrer">
-              <img src={tool.screenshots[0].href} alt={`${tool.name} 订阅截图`} loading="lazy" />
-            </a>
-            <figcaption>{tool.name}</figcaption>
-          </figure>
-        ))
-      }
-    </div>
-
-    <h2>Languages</h2>
+    <h2>技术与语言</h2>
     <ul>
-      {siteConfig.languages.map((language) => <li>{language}</li>)}
+      {siteConfig.skillGroups.map(({ title, items }) => (
+        <li><strong>{title}</strong> · {items.join('、')}</li>
+      ))}
+      <li><strong>工作语言</strong> · {siteConfig.languages.join('，')}</li>
     </ul>
 
-    <h2>Portfolio</h2>
-    <p>
-      这个网站不是简单的 GitHub 仓库索引，而是面向求职和项目审阅的作品集。项目页会保留较完整的背景、架构、技术取舍、实验结果和局限分析。
-    </p>
+    <p><a href="/projects/">查看全部项目</a></p>
+
+    <details>
+      <summary>AI 工具使用记录</summary>
+      <ul>
+        {siteConfig.aiToolingInvestments.map(({ name, summary, screenshots }) => (
+          <li>
+            <strong>{name}</strong>。{summary}{' '}
+            {screenshots.map((screenshot) => (
+              <a href={screenshot.href} target="_blank" rel="noopener noreferrer">{screenshot.label}</a>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </details>
   </article>
 </BaseLayout>

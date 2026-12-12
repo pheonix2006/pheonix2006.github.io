@@ -1,8 +1,8 @@
 import type { CollectionEntry } from 'astro:content';
-import { projectCategoryLabels, siteConfig } from '../data/site-config';
+import { projectCategoryLabels, siteConfig, type ProjectCategory } from '../data/site-config';
 
 const hiddenBlogIds = new Set(['first-post', 'second-post', 'third-post', 'markdown-style-guide', 'using-mdx']);
-const resumeProjectsByHref = new Map(siteConfig.resumeProjects.map((project) => [project.href, project]));
+const projectCategories: Readonly<Partial<Record<string, ProjectCategory>>> = siteConfig.projectCategories;
 
 export function isVisibleProject(project: CollectionEntry<'projects'>) {
   return project.id !== 'example-project';
@@ -12,12 +12,8 @@ export function isVisiblePost(post: CollectionEntry<'blog'>) {
   return !hiddenBlogIds.has(post.id);
 }
 
-export function getResumeProject(id: string) {
-  return resumeProjectsByHref.get(`/projects/${id}`);
-}
-
 export function projectCategory(id: string) {
-  return getResumeProject(id)?.category ?? 'other';
+  return projectCategories[id] ?? 'other';
 }
 
 export function groupVisibleProjects(projects: CollectionEntry<'projects'>[]) {

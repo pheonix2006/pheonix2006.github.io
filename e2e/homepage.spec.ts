@@ -22,15 +22,14 @@ test.describe('Dante shell migration', () => {
 
     await expect(page.getByRole('heading', { name: '教育经历' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '实习经历' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '项目经历' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '代表项目' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '技术方向' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'MindForge', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '深度赋智（DeepWisdom / Atoms）' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Cummins China' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pi-AEvo 分类研究智能体' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'ClawEval 与 OpenClaw' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '深度赋智（DeepWisdom）' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '康明斯（中国）投资有限公司' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '自主实验智能体', exact: true })).toBeVisible();
     await expect(page.getByText(/LangGraph/).first()).toBeVisible();
-    await expect(page.getByText(/Text2SQL/).first()).toBeVisible();
+    await expect(page.getByText(/自然语言查数/)).toBeVisible();
   });
 
   test('homepage uses resume layout instead of landing page CTAs', async ({ page }) => {
@@ -45,13 +44,16 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByRole('heading', { name: 'Writing' })).toHaveCount(0);
   });
 
-  test('homepage places education before experience', async ({ page }) => {
+  test('homepage leads with the work focus and featured projects', async ({ page }) => {
     await page.goto('/');
 
     const educationTop = await page.getByRole('heading', { name: '教育经历' }).evaluate((node) => node.getBoundingClientRect().top);
     const experienceTop = await page.getByRole('heading', { name: '实习经历' }).evaluate((node) => node.getBoundingClientRect().top);
 
-    expect(educationTop).toBeLessThan(experienceTop);
+    const featuredTop = await page.getByRole('heading', { name: '代表项目' }).evaluate((node) => node.getBoundingClientRect().top);
+    await expect(page.locator('.resume-summary')).toContainText('能力评估、模型后训练和任务构建');
+    expect(featuredTop).toBeLessThan(experienceTop);
+    expect(experienceTop).toBeLessThan(educationTop);
   });
 
   test('about and contact expose resume information', async ({ page }) => {
@@ -60,7 +62,10 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByText(/中国人民大学附属中学/)).toBeVisible();
     await expect(page.getByText('累计绩点 3.442/4.3')).toBeVisible();
     await expect(page.getByText('专业绩点 3.64/4.3（前 20%）', { exact: true })).toBeVisible();
-    await expect(page.getByText(/英语：流利/)).toBeVisible();
+    await expect(page.getByText(/英语：大学授课语言/)).toBeVisible();
+    await expect(page.getByText(/区分任务、执行框架和模型造成的失分/)).toBeVisible();
+    await expect(page.getByText(/操作记录、工作区最终状态和交付物/)).toBeVisible();
+    await expect(page.getByRole('link', { name: '车联网数据查询' })).toHaveAttribute('href', '/projects/iov-text2sql/');
 
     await page.goto('/contact');
 
@@ -82,25 +87,25 @@ test.describe('Dante shell migration', () => {
     await expect(page.getByText('Example Project')).toHaveCount(0);
   });
 
-  test('every homepage project card opens a project article', async ({ page, request }) => {
+  test('the three featured homepage cards open their project articles', async ({ page, request }) => {
     await page.goto('/');
-    const cards = page.getByRole('region', { name: '项目经历' }).getByRole('heading', { level: 4 });
-    const links = cards.getByRole('link');
-    expect(await cards.count()).toBeGreaterThan(0);
-    await expect(links).toHaveCount(await cards.count());
-
+    const featured = page.getByRole('region', { name: '代表项目' });
+    const links = featured.getByRole('heading', { level: 3 }).getByRole('link');
+    await expect(links).toHaveText(['Harbor 评测工程', 'Terminal_World', '自主实验智能体']);
+    await expect(featured.locator('.project-category-label')).toHaveText(['实习项目', '实习项目', '课内项目']);
+    await expect(featured.getByRole('link', { name: '查看全部项目' })).toHaveAttribute('href', '/projects/');
     const entries = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute('href') ?? '')
     );
+    expect(entries).toEqual(['/projects/harbor-bohrium-evaluation/', '/projects/terminal-world/', '/projects/pi-aevo/']);
     for (const href of entries) {
-      expect(href).toMatch(/^\/projects\/[^/]+$/);
       const response = await request.get(href);
       expect(response.ok(), href).toBe(true);
       expect(await response.text()).toContain('class="prose-content"');
     }
   });
 
-  test('both project lists group recent and earlier entries in last-participation order', async ({ page }) => {
+  test('the project directory groups recent and earlier entries in last-participation order', async ({ page }) => {
     const expected = [
       { title: '实习项目', entries: [
         ['harbor-bohrium-evaluation', '2026-12-02'], ['eda-task-review', '2026-11-27'], ['cowork-harbor-eval', '2026-11-05'],
@@ -116,20 +121,18 @@ test.describe('Dante shell migration', () => {
         ['ai-link-net', '2026-04-16'], ['verbal-duel', '2026-02-27'], ['openalita', '2025-07-09'],
       ] },
     ];
-    for (const url of ['/', '/projects/']) {
-      await page.goto(url);
-      await expect(page.locator('.project-group-title')).toHaveText(expected.map(({ title }) => title));
-      for (const { title, entries } of expected) {
-        const group = page.getByRole('region', { name: title, exact: true });
-        await expect(group.getByRole('heading', { name: title, level: url === '/' ? 3 : 2 })).toBeVisible();
-        const cards = group.getByRole('article');
-        const links = cards.getByRole('heading', { level: url === '/' ? 4 : 3 }).getByRole('link');
-        expect(await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))))
-          .toEqual(entries.map(([id]) => `/projects/${id}`));
-        expect(await cards.locator('time').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('datetime'))))
-          .toEqual(entries.map(([, date]) => date));
-        await expect(cards.locator('.project-category-label')).toHaveText(entries.map(() => title));
-      }
+    await page.goto('/projects/');
+    await expect(page.locator('.project-group-title')).toHaveText(expected.map(({ title }) => title));
+    for (const { title, entries } of expected) {
+      const group = page.getByRole('region', { name: title, exact: true });
+      await expect(group.getByRole('heading', { name: title, level: 2 })).toBeVisible();
+      const cards = group.getByRole('article');
+      const links = cards.getByRole('heading', { level: 3 }).getByRole('link');
+      expect(await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))))
+        .toEqual(entries.map(([id]) => `/projects/${id}`));
+      expect(await cards.locator('time').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('datetime'))))
+        .toEqual(entries.map(([, date]) => date));
+      await expect(cards.locator('.project-category-label')).toHaveText(entries.map(() => title));
     }
   });
 
@@ -173,6 +176,16 @@ test.describe('Dante shell migration', () => {
     for (const slug of excluded) {
       expect(sitemapText).not.toContain(`/projects/${slug}`);
     }
+  });
+
+  test('the autonomous experiment article leads with the research question and credits its source', async ({ page }) => {
+    await page.goto('/projects/pi-aevo/');
+    const header = page.locator('.project-article header');
+    await expect(header.getByRole('heading', { level: 1 })).toHaveText('自主实验智能体如何决定下一步实验');
+    await expect(header.locator('.project-category-label')).toHaveText('课内项目');
+    await expect(header).not.toContainText('77.41%');
+    await expect(page.getByRole('link', { name: /AEvo 论文/ })).toHaveAttribute('href', 'https://arxiv.org/abs/2605.13821');
+    await expect(page.locator('.prose-content table')).toContainText('77.41%');
   });
 
   test('homepage and about offer the same resume PDF for viewing and downloading', async ({ page, request }) => {

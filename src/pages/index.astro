@@ -1,19 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectParticipationDate from '../components/ProjectParticipationDate.astro';
 import ResumeLinks from '../components/ResumeLinks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import siteConfig from '../data/site-config';
-import { getResumeProject, groupVisibleProjects } from '../lib/content';
+import siteConfig, { projectCategoryLabels } from '../data/site-config';
+import { isVisibleProject, projectCategory } from '../lib/content';
 
-const groupedProjects = groupVisibleProjects(await getCollection('projects'));
-const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
-  id, title,
-  cards: projects.flatMap((project) => {
-    const card = getResumeProject(project.id);
-    return card ? [{ ...card, lastParticipated: project.data.lastParticipated }] : [];
-  }),
-})).filter((group) => group.cards.length > 0);
+const publishedProjects = new Set((await getCollection('projects')).filter(isVisibleProject).map(({ id }) => id));
+const featuredProjects = siteConfig.featuredProjects.filter(({ id }) => publishedProjects.has(id));
+const [university] = siteConfig.education;
 ---
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
@@ -21,7 +15,6 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
     <header class="resume-header">
       <div class="resume-name-row">
         <div>
-          <p class="resume-kicker">{siteConfig.profile.handle}</p>
           <h1>{siteConfig.profile.englishName}</h1>
           <p class="resume-chinese-name">{siteConfig.profile.name} · {siteConfig.profile.alternateName}</p>
         </div>
@@ -41,45 +34,24 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
       <ResumeLinks />
     </header>
 
+    <section class="resume-block" aria-labelledby="selected-projects">
+      <div class="resume-block-heading">
+        <h2 id="selected-projects">代表项目</h2>
+        <a href="/projects/">查看全部项目</a>
+      </div>
+      <div class="featured-projects">
+        {featuredProjects.map(({ id, title, summary }) => (
+          <article class="featured-project">
+            <h3><a href={`/projects/${id}/`}>{title}</a></h3>
+            <span class="project-category-label">{projectCategoryLabels[projectCategory(id)]}</span>
+            <p>{summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
     <div class="resume-layout">
       <div class="resume-main-column">
-        <section class="resume-block" aria-labelledby="education">
-          <h2 id="education">教育经历</h2>
-          <div class="resume-list">
-            {
-              siteConfig.education.map((item) => (
-                <article class="resume-item compact-item">
-                  <div class="resume-item-main">
-                    <h3>{item.school}</h3>
-                    <p class="resume-subtitle">{item.degree}</p>
-                    <ul class="inline-list compact">
-                      {item.details.map((detail) => (
-                        <li>{detail}</li>
-                      ))}
-                    </ul>
-                    {
-                      item.proofs.length > 0 && (
-                        <p class="resume-proof-links" aria-label={`${item.school} 相关证明`}>
-                          <span>记录</span>
-                          {item.proofs.map((proof) => (
-                            <a href={proof.href} target="_blank" rel="noopener noreferrer">
-                              {proof.label}
-                            </a>
-                          ))}
-                        </p>
-                      )
-                    }
-                  </div>
-                  <div class="resume-item-meta">
-                    <span>{item.period}</span>
-                    {item.location && <span>{item.location}</span>}
-                  </div>
-                </article>
-              ))
-            }
-          </div>
-        </section>
-
         <section class="resume-block" aria-labelledby="experience">
           <h2 id="experience">实习经历</h2>
           <div class="resume-list">
@@ -106,6 +78,11 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
                         </p>
                       )
                     }
+                    {item.projects.length > 0 && (
+                      <p class="resume-proof-links" aria-label={`${item.company} 相关项目`}>
+                        {item.projects.map((project) => <a href={project.href}>{project.label}</a>)}
+                      </p>
+                    )}
                   </div>
                   <div class="resume-item-meta">
                     <span>{item.period}</span>
@@ -117,45 +94,23 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
           </div>
         </section>
 
-        <section class="resume-block" aria-labelledby="selected-projects">
+        <section class="resume-block" aria-labelledby="education">
           <div class="resume-block-heading">
-            <h2 id="selected-projects">项目经历</h2>
-            <a href="/projects">查看项目长文</a>
+            <h2 id="education">教育经历</h2>
+            <a href="/about/#education">完整教育经历</a>
           </div>
-          {resumeGroups.map((group) => (
-            <section class="project-group" aria-labelledby={group.id}>
-              <h3 class="project-group-title" id={group.id}>{group.title}</h3>
-              <div class="resume-list">
-                {group.cards.map((project) => (
-                  <article class="resume-item">
-                    <div class="resume-item-main">
-                      <div class="resume-project-title">
-                        <h4><a href={project.href}>{project.title}</a></h4>
-                        <span class="project-category-label">{group.title}</span>
-                      </div>
-                      <p class="resume-subtitle">{project.subtitle}</p>
-                      <p>{project.summary}</p>
-                      {project.related && (
-                        <p class="resume-proof-links">
-                          <a href={project.related.href} target="_blank" rel="noopener noreferrer">
-                            {project.related.label}
-                          </a>
-                        </p>
-                      )}
-                      <ul class="inline-list compact">
-                        {project.stack.map((tech) => (
-                          <li>{tech}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div class="resume-item-meta">
-                      <ProjectParticipationDate date={project.lastParticipated} />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ))}
+          <article class="resume-item compact-item">
+            <div class="resume-item-main">
+              <h3>{university.school}</h3>
+              <p class="resume-subtitle">{university.degree}</p>
+              <ul class="inline-list compact">
+                {siteConfig.profile.highlights.slice(0, 2).map((highlight) => <li>{highlight}</li>)}
+              </ul>
+            </div>
+            <div class="resume-item-meta">
+              <span>{university.period}</span>
+            </div>
+          </article>
         </section>
       </div>
 
@@ -174,36 +129,6 @@ const resumeGroups = groupedProjects.map(({ id, title, projects }) => ({
               </section>
             ))
           }
-        </section>
-
-        <section class="resume-side-block" aria-labelledby="ai-tooling">
-          <h2 id="ai-tooling">AI 工具投入</h2>
-          <ul class="tooling-investment-list">
-            {
-              siteConfig.aiToolingInvestments.map((tool) => (
-                <li>
-                  <strong>{tool.name}</strong>
-                  <span>{tool.cost}</span>
-                  <p>{tool.summary}</p>
-                  <p class="tooling-screenshot-links" aria-label={`${tool.name} 截图记录`}>
-                    <span>截图</span>
-                    {tool.screenshots.map((screenshot) => (
-                      <a href={screenshot.href} target="_blank" rel="noopener noreferrer">
-                        {screenshot.label}
-                      </a>
-                    ))}
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="resume-side-block" aria-labelledby="honors">
-          <h2 id="honors">荣誉</h2>
-          <ul>
-            {siteConfig.profile.highlights.slice(0, 2).map((highlight) => <li>{highlight}</li>)}
-          </ul>
         </section>
 
         <section class="resume-side-block" aria-labelledby="languages">
